@@ -1,0 +1,106 @@
+Servidor RUDP ouvindo em 0.0.0.0:5000
+Pasta de arquivos: D:\redes 2\server_files
+[srv 127.0.0.1:59310] SYN_ACK enviado
+[22:02:10] 127.0.0.1:59310 conectado
+[22:02:10] 127.0.0.1:59310 autenticado com sucesso
+[22:02:10] 127.0.0.1:59310 LIST
+[srv 127.0.0.1:59310] FIN recebido -> FIN_ACK enviado
+[22:02:11] 127.0.0.1:59310 cliente encerrou a conexao
+[22:02:11] 127.0.0.1:59310 sessao finalizada
+[srv 127.0.0.1:50875] SYN_ACK enviado
+[22:02:21] 127.0.0.1:50875 conectado
+[22:02:21] 127.0.0.1:50875 autenticado com sucesso
+[22:02:21] 127.0.0.1:50875 GET teste_2MB.bin (2097152 bytes) iniciado
+[22:02:21] 127.0.0.1:50875 GET concluido em 0.09 s | 1504 pacotes, 0 retransmissoes
+[srv 127.0.0.1:50875] FIN recebido -> FIN_ACK enviado
+[22:02:21] 127.0.0.1:50875 cliente encerrou a conexao
+[22:02:21] 127.0.0.1:50875 sessao finalizada
+[srv 127.0.0.1:60582] SYN_ACK enviado
+[22:02:35] 127.0.0.1:60582 conectado
+[22:02:35] 127.0.0.1:60582 autenticado com sucesso
+[22:02:35] 127.0.0.1:60582 GET teste_2MB.bin (2097152 bytes) iniciado
+[srv 127.0.0.1:60582] RETRANSMISSAO seq=45 (retransmissao rapida, tentativa 1)
+[srv 127.0.0.1:60582] RETRANSMISSAO seq=67 (retransmissao rapida, tentativa 1)
+[srv 127.0.0.1:60582] RETRANSMISSAO seq=91 (retransmissao rapida, tentativa 1)
+[srv 127.0.0.1:60582] RETRANSMISSAO seq=97 (retransmissao rapida, tentativa 1)
+[srv 127.0.0.1:60582] RETRANSMISSAO seq=108 (retransmissao rapida, tentativa 1)
+[srv 127.0.0.1:60582] RETRANSMISSAO seq=119 (retransmissao rapida, tentativa 1)
+[srv 127.0.0.1:60582] RETRANSMISSAO seq=142 (retransmissao rapida, tentativa 1)
+[srv 127.0.0.1:60582] RETRANSMISSAO seq=159 (retransmissao rapida, tentativa 1)
+[srv 127.0.0.1:60582] RETRANSMISSAO seq=182 (retransmissao rapida, tentativa 1)
+[srv 127.0.0.1:60582] RETRANSMISSAO seq=191 (retransmissao rapida, tentativa 1)
+[srv 127.0.0.1:60582] RETRANSMISSAO seq=228 (retransmissao rapida, tentativa 1)
+[srv 127.0.0.1:60582] RETRANSMISSAO seq=244 (retransmissao rapida, tentativa 1)
+[srv 127.0.0.1:60582] RETRANSMISSAO seq=286 (retransmissao rapida, tentativa 1)
+[srv 127.0.0.1:60582] RETRANSMISSAO seq=298 (retransmissao rapida, tentativa 1)
+[srv 127.0.0.1:60582] RETRANSMISSAO seq=311 (retransmissao rapida, tentativa 1)
+[srv 127.0.0.1:60582] RETRANSMISSAO seq=314 (retransmissao rapida, tentativa 1)
+[srv 127.0.0.1:60582] RETRANSMISSAO seq=334 (retransmissao rapida, tentativa 1)
+[srv 127.0.0.1:60582] RETRANSMISSAO seq=379 (retransmissao rapida, tentativa 1)
+[srv 127.0.0.1:60582] RETRANSMISSAO seq=397 (retransmissao rapida, tentativa 1)
+[srv 127.0.0.1:60582] RETRANSMISSAO seq=426 (retransmissao rapida, tentativa 1)
+[srv 127.0.0.1:60582] RETRANSMISSAO seq=458 (retransmissao rapida, tentativa 1)
+[srv 127.0.0.1:60582] RETRANSMISSAO seq=477 (retransmissao rapida, tentativa 1)
+[srv 127.0.0.1:60582] RETRANSMISSAO seq=484 (retransmissao rapida, tentativa 1)
+[srv 127.0.0.1:60582] RETRANSMISSAO seq=494 (retransmissao rapida, tentativa 1)
+[srv 127.0.0.1:60582] RETRANSMISSAO seq=538 (retransmissao rapida, tentativa 1)
+[srv 127.0.0.1:60582] RETRANSMISSAO seq=541 (retransmissao rapida, tentativa 1)
+[srv 127.0.0.1:60582] RETRANSMISSAO seq=578 (retransmissao rapida, tentativa 1)
+[srv 127.0.0.1:60582] RETRANSMISSAO seq=580 (retransmissao rapida, tentativa 1)
+[srv 127.0.0.1:60582] RETRANSMISSAO seq=97 (timeout, tentativa 2)
+[srv 127.0.0.1:60582] RETRANSMISSAO seq=616 (retransmissao rapida, tentativa 1)
+[srv 127.0.0.1:60582] RETRANSMISSAO seq=647 (retransmissao rapida, tentativa 1)
+[srv 127.0.0.1:60582] RETRANSMISSAO seq=652 (retransmissao rapida, tentativa 1)
+[srv 127.0.0.1:60582] RETRANSMISSAO seq=685 (retransmissao rapida, tentativa 1)
+[srv 127.0.0.1:60582] RETRANSMISSAO seq=706 (retransmissao rapida, tentativa 1)
+[srv 127.0.0.1:60582] RETRANSMISSAO seq=723 (retransmissao rapida, tentativa 1)
+[srv 127.0.0.1:60582] RETRANSMISSAO seq=726 (retransmissao rapida, tentativa 1)
+[srv 127.0.0.1:60582] RETRANSMISSAO seq=757 (retransmissao rapida, tentativa 1)
+[srv 127.0.0.1:60582] RETRANSMISSAO seq=763 (retransmissao rapida, tentativa 1)
+[srv 127.0.0.1:60582] RETRANSMISSAO seq=770 (retransmissao rapida, tentativa 1)
+[srv 127.0.0.1:60582] RETRANSMISSAO seq=863 (retransmissao rapida, tentativa 1)
+[srv 127.0.0.1:60582] RETRANSMISSAO seq=881 (retransmissao rapida, tentativa 1)
+[srv 127.0.0.1:60582] RETRANSMISSAO seq=888 (retransmissao rapida, tentativa 1)
+[srv 127.0.0.1:60582] RETRANSMISSAO seq=898 (retransmissao rapida, tentativa 1)
+[srv 127.0.0.1:60582] RETRANSMISSAO seq=919 (retransmissao rapida, tentativa 1)
+[srv 127.0.0.1:60582] RETRANSMISSAO seq=920 (retransmissao rapida, tentativa 1)
+[srv 127.0.0.1:60582] RETRANSMISSAO seq=921 (retransmissao rapida, tentativa 1)
+[srv 127.0.0.1:60582] RETRANSMISSAO seq=923 (retransmissao rapida, tentativa 1)
+[srv 127.0.0.1:60582] RETRANSMISSAO seq=933 (retransmissao rapida, tentativa 1)
+[srv 127.0.0.1:60582] RETRANSMISSAO seq=941 (retransmissao rapida, tentativa 1)
+[srv 127.0.0.1:60582] RETRANSMISSAO seq=952 (retransmissao rapida, tentativa 1)
+[srv 127.0.0.1:60582] RETRANSMISSAO seq=996 (retransmissao rapida, tentativa 1)
+[srv 127.0.0.1:60582] RETRANSMISSAO seq=1010 (retransmissao rapida, tentativa 1)
+[srv 127.0.0.1:60582] RETRANSMISSAO seq=1025 (retransmissao rapida, tentativa 1)
+[srv 127.0.0.1:60582] RETRANSMISSAO seq=1040 (retransmissao rapida, tentativa 1)
+[srv 127.0.0.1:60582] RETRANSMISSAO seq=1046 (retransmissao rapida, tentativa 1)
+[srv 127.0.0.1:60582] RETRANSMISSAO seq=1063 (retransmissao rapida, tentativa 1)
+[srv 127.0.0.1:60582] RETRANSMISSAO seq=1072 (retransmissao rapida, tentativa 1)
+[srv 127.0.0.1:60582] RETRANSMISSAO seq=1112 (retransmissao rapida, tentativa 1)
+[srv 127.0.0.1:60582] RETRANSMISSAO seq=1124 (retransmissao rapida, tentativa 1)
+[srv 127.0.0.1:60582] RETRANSMISSAO seq=1127 (retransmissao rapida, tentativa 1)
+[srv 127.0.0.1:60582] RETRANSMISSAO seq=1204 (retransmissao rapida, tentativa 1)
+[srv 127.0.0.1:60582] RETRANSMISSAO seq=1212 (retransmissao rapida, tentativa 1)
+[srv 127.0.0.1:60582] RETRANSMISSAO seq=723 (timeout, tentativa 2)
+[srv 127.0.0.1:60582] RETRANSMISSAO seq=763 (timeout, tentativa 2)
+[srv 127.0.0.1:60582] RETRANSMISSAO seq=1251 (retransmissao rapida, tentativa 1)
+[srv 127.0.0.1:60582] RETRANSMISSAO seq=1253 (retransmissao rapida, tentativa 1)
+[srv 127.0.0.1:60582] RETRANSMISSAO seq=1260 (retransmissao rapida, tentativa 1)
+[srv 127.0.0.1:60582] RETRANSMISSAO seq=1279 (retransmissao rapida, tentativa 1)
+[srv 127.0.0.1:60582] RETRANSMISSAO seq=1351 (retransmissao rapida, tentativa 1)
+[srv 127.0.0.1:60582] RETRANSMISSAO seq=1364 (retransmissao rapida, tentativa 1)
+[srv 127.0.0.1:60582] RETRANSMISSAO seq=1370 (retransmissao rapida, tentativa 1)
+[srv 127.0.0.1:60582] RETRANSMISSAO seq=1397 (retransmissao rapida, tentativa 1)
+[srv 127.0.0.1:60582] RETRANSMISSAO seq=1410 (retransmissao rapida, tentativa 1)
+[srv 127.0.0.1:60582] RETRANSMISSAO seq=1413 (retransmissao rapida, tentativa 1)
+[srv 127.0.0.1:60582] RETRANSMISSAO seq=1444 (retransmissao rapida, tentativa 1)
+[srv 127.0.0.1:60582] RETRANSMISSAO seq=1459 (retransmissao rapida, tentativa 1)
+[srv 127.0.0.1:60582] RETRANSMISSAO seq=1465 (retransmissao rapida, tentativa 1)
+[srv 127.0.0.1:60582] RETRANSMISSAO seq=1492 (retransmissao rapida, tentativa 1)
+[srv 127.0.0.1:60582] RETRANSMISSAO seq=1124 (timeout, tentativa 2)
+[srv 127.0.0.1:60582] RETRANSMISSAO seq=1413 (timeout, tentativa 2)
+[22:02:37] 127.0.0.1:60582 GET concluido em 1.29 s | 1504 pacotes, 80 retransmissoes
+[srv 127.0.0.1:60582] RETRANSMISSAO seq=1507 (timeout, tentativa 1)
+[srv 127.0.0.1:60582] FIN recebido -> FIN_ACK enviado
+[22:02:37] 127.0.0.1:60582 cliente encerrou a conexao
+[22:02:37] 127.0.0.1:60582 sessao finalizada

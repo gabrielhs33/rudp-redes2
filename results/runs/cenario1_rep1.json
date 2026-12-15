@@ -1,0 +1,46 @@
+{
+  "operation": "download",
+  "file": "teste_80MB.bin",
+  "size_bytes": 83886080,
+  "elapsed_s": 3.1703945999979624,
+  "throughput_MBps": 26.459192177545948,
+  "throughput_Mbps": 211.67353742036758,
+  "ping_rtt_ms": 26.158000000577886,
+  "rtt_avg_ms": 26.535654635044033,
+  "rtt_min_ms": 25.36780000082217,
+  "rtt_max_ms": 31.368099997052923,
+  "data_packets": 60160,
+  "retransmissions": 0,
+  "timeouts": 0,
+  "fast_retransmits": 0,
+  "loss_rate_observed": 0.0,
+  "loss_rate_emulated": 0.0,
+  "duplicates_received": 0,
+  "out_of_order_received": 0,
+  "corrupted_discarded": 0,
+  "window": 512,
+  "sha256_original": "112c85c22e540f967c0b06a3b737d18bb9f66c13c778a21348fa7dc45a2216d1",
+  "sha256_received": "112c85c22e540f967c0b06a3b737d18bb9f66c13c778a21348fa7dc45a2216d1",
+  "integrity_ok": true,
+  "server": "127.0.0.1:5100",
+  "ping_results": {
+    "127.0.0.1:5100": {
+      "samples_ms": [
+        26.12750000116648,
+        26.225999994494487,
+        26.158000000577886,
+        26.150400000915397,
+        26.189299998804927
+      ],
+      "median_ms": 26.158000000577886,
+      "lost": 0
+    }
+  },
+  "netem": {
+    "out_total": 60171,
+    "out_dropped": 0,
+    "in_total": 60171,
+    "in_dropped": 0,
+    "corrupted": 0
+  }
+}

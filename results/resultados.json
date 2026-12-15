@@ -1,0 +1,130 @@
+{
+  "scenarios": [
+    {
+      "id": 1,
+      "rtt": 25,
+      "loss": 0.0,
+      "desc": "Servidor/CDN proximo",
+      "throughput_MBps": 26.459192177545948,
+      "throughput_Mbps": 211.67353742036758,
+      "elapsed_s": 3.1703945999979624,
+      "ping_rtt_ms": 26.158000000577886,
+      "rtt_avg_ms": 26.535654635044033,
+      "retransmissions": 0.0,
+      "timeouts": 0.0,
+      "fast_retransmits": 0.0,
+      "loss_rate_observed": 0.0,
+      "loss_rate_emulated": 0.0,
+      "data_packets": 60160.0,
+      "integrity_ok": true,
+      "sha256_original": "112c85c22e540f967c0b06a3b737d18bb9f66c13c778a21348fa7dc45a2216d1",
+      "sha256_received": "112c85c22e540f967c0b06a3b737d18bb9f66c13c778a21348fa7dc45a2216d1",
+      "window": 512,
+      "reps": 1
+    },
+    {
+      "id": 2,
+      "rtt": 100,
+      "loss": 0.0,
+      "desc": "Brasil-EUA / nuvem internacional",
+      "throughput_MBps": 7.065792092597385,
+      "throughput_Mbps": 56.52633674077908,
+      "elapsed_s": 11.872140999999829,
+      "ping_rtt_ms": 100.82099999999627,
+      "rtt_avg_ms": 101.11962150728677,
+      "retransmissions": 0.0,
+      "timeouts": 0.0,
+      "fast_retransmits": 0.0,
+      "loss_rate_observed": 0.0,
+      "loss_rate_emulated": 0.0,
+      "data_packets": 60160.0,
+      "integrity_ok": true,
+      "sha256_original": "112c85c22e540f967c0b06a3b737d18bb9f66c13c778a21348fa7dc45a2216d1",
+      "sha256_received": "112c85c22e540f967c0b06a3b737d18bb9f66c13c778a21348fa7dc45a2216d1",
+      "window": 512,
+      "reps": 1
+    },
+    {
+      "id": 3,
+      "rtt": 100,
+      "loss": 0.05,
+      "desc": "Brasil-EUA + Wi-Fi congestionado",
+      "throughput_MBps": 1.3936827296004692,
+      "throughput_Mbps": 11.149461836803754,
+      "elapsed_s": 60.1902270999999,
+      "ping_rtt_ms": 100.89169999992009,
+      "rtt_avg_ms": 103.66160192681406,
+      "retransmissions": 3214.0,
+      "timeouts": 204.0,
+      "fast_retransmits": 3010.0,
+      "loss_rate_observed": 0.053424202127659574,
+      "loss_rate_emulated": 0.05064289658436539,
+      "data_packets": 60160.0,
+      "integrity_ok": true,
+      "sha256_original": "112c85c22e540f967c0b06a3b737d18bb9f66c13c778a21348fa7dc45a2216d1",
+      "sha256_received": "112c85c22e540f967c0b06a3b737d18bb9f66c13c778a21348fa7dc45a2216d1",
+      "window": 512,
+      "reps": 1
+    },
+    {
+      "id": 4,
+      "rtt": 400,
+      "loss": 0.05,
+      "desc": "Satelite GEO / enlace muito congestionado",
+      "throughput_MBps": 0.5340542653711158,
+      "throughput_Mbps": 4.272434122968926,
+      "elapsed_s": 157.07407550000062,
+      "ping_rtt_ms": 400.67500000441214,
+      "rtt_avg_ms": 403.92345607216225,
+      "retransmissions": 3313.0,
+      "timeouts": 214.0,
+      "fast_retransmits": 3099.0,
+      "loss_rate_observed": 0.055069813829787234,
+      "loss_rate_emulated": 0.05205954162400567,
+      "data_packets": 60160.0,
+      "integrity_ok": true,
+      "sha256_original": "112c85c22e540f967c0b06a3b737d18bb9f66c13c778a21348fa7dc45a2216d1",
+      "sha256_received": "112c85c22e540f967c0b06a3b737d18bb9f66c13c778a21348fa7dc45a2216d1",
+      "window": 512,
+      "reps": 1
+    }
+  ],
+  "windows": [
+    {
+      "window": 1,
+      "throughput_MBps": 0.01381388438621151,
+      "elapsed_s": 151.8147930999985,
+      "theoretical_MBps": 0.014
+    },
+    {
+      "window": 4,
+      "throughput_MBps": 0.055212672210145815,
+      "elapsed_s": 37.98316429999977,
+      "theoretical_MBps": 0.056
+    },
+    {
+      "window": 16,
+      "throughput_MBps": 0.22072929609811098,
+      "elapsed_s": 9.501013399996737,
+      "theoretical_MBps": 0.224
+    },
+    {
+      "window": 64,
+      "throughput_MBps": 0.9007293403137515,
+      "elapsed_s": 2.32828210000298,
+      "theoretical_MBps": 0.896
+    },
+    {
+      "window": 256,
+      "throughput_MBps": 4.0302525691458735,
+      "elapsed_s": 0.5203525000033551,
+      "theoretical_MBps": 3.584
+    },
+    {
+      "window": 1024,
+      "throughput_MBps": 17.199469864547233,
+      "elapsed_s": 0.1219312000030186,
+      "theoretical_MBps": 14.336
+    }
+  ]
+}

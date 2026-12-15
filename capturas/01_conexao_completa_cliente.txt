@@ -1,0 +1,14 @@
+﻿Medindo RTT dos servidores (PING/PONG)...
+  127.0.0.1:5000   -> RTT mediano     0.1 ms (min 0.1, max 0.4, 0/5 perdidos)
+==> Servidor escolhido: 127.0.0.1:5000 (menor RTT: 0.1 ms)
+
+Conectado a 127.0.0.1:5000 (RTT do handshake: 0.9 ms)
+Autenticado.
+
+Arquivo                                       Tamanho
+-----------------------------------------------------
+exemplo.txt                                      50 B
+teste_20MB.bin                                20.0 MB
+teste_2MB.bin                                  2.0 MB
+teste_80MB.bin                                80.0 MB
+

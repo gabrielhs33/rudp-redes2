@@ -1,0 +1,26 @@
+Servidor RUDP ouvindo em 0.0.0.0:5100
+Pasta de arquivos: D:\redes 2\server_files
+[18:21:47] 127.0.0.1:59966 conectado
+[18:21:47] 127.0.0.1:59966 autenticado com sucesso
+[18:21:47] 127.0.0.1:59966 GET teste_80MB.bin (83886080 bytes) iniciado
+[18:21:50] 127.0.0.1:59966 GET concluido em 3.20 s | 60160 pacotes, 0 retransmissoes
+[18:21:50] 127.0.0.1:59966 cliente encerrou a conexao
+[18:21:50] 127.0.0.1:59966 sessao finalizada
+[18:21:51] 127.0.0.1:52800 conectado
+[18:21:51] 127.0.0.1:52800 autenticado com sucesso
+[18:21:51] 127.0.0.1:52800 GET teste_80MB.bin (83886080 bytes) iniciado
+[18:22:03] 127.0.0.1:52800 GET concluido em 11.97 s | 60160 pacotes, 0 retransmissoes
+[18:22:03] 127.0.0.1:52800 cliente encerrou a conexao
+[18:22:03] 127.0.0.1:52800 sessao finalizada
+[18:22:04] 127.0.0.1:57087 conectado
+[18:22:04] 127.0.0.1:57087 autenticado com sucesso
+[18:22:04] 127.0.0.1:57087 GET teste_80MB.bin (83886080 bytes) iniciado
+[18:23:05] 127.0.0.1:57087 GET concluido em 60.29 s | 60160 pacotes, 3214 retransmissoes
+[18:23:06] 127.0.0.1:57087 cliente encerrou a conexao
+[18:23:06] 127.0.0.1:57087 sessao finalizada
+[18:23:09] 127.0.0.1:54390 conectado
+[18:23:10] 127.0.0.1:54390 autenticado com sucesso
+[18:23:11] 127.0.0.1:54390 GET teste_80MB.bin (83886080 bytes) iniciado
+[18:25:48] 127.0.0.1:54390 GET concluido em 157.47 s | 60160 pacotes, 3313 retransmissoes
+[18:25:50] 127.0.0.1:54390 cliente encerrou a conexao
+[18:25:50] 127.0.0.1:54390 sessao finalizada

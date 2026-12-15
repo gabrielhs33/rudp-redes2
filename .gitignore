@@ -1,0 +1,17 @@
+# Arquivos grandes de teste (cada um cria os seus: README, secao 4)
+server_files/*
+!server_files/exemplo.txt
+
+# Downloads e arquivos temporarios do cliente/servidor
+downloads/
+*.part
+
+# Python
+__pycache__/
+*.pyc
+
+# Saida de console de uma execucao antiga dos experimentos (os logs ficam em results/runs/)
+experimentos.log
+
+# Enunciado do professor (cada aluno tem o seu)
+TP - RC2-1.pdf

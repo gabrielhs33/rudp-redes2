@@ -1,0 +1,9 @@
+# Perfil do TP de Redes II: colunas com as portas (cliente x servidor)
+gui.column.format: 
+	"No.", "%m",
+	"Tempo (s)", "%t",
+	"Porta origem", "%uS",
+	"Porta destino", "%uD",
+	"Protocolo", "%p",
+	"Tamanho", "%L",
+	"Info", "%i"
