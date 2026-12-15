@@ -37,6 +37,7 @@ poderá ser escrito depois.
 20. [Perguntas prováveis e respostas](#20-perguntas-prováveis-e-respostas)
 21. [Limitações e melhorias possíveis](#21-limitações-e-melhorias-possíveis)
 22. [Glossário](#22-glossário)
+23. [Bônus: dashboard web](#23-bônus-dashboard-web)
 
 ---
 
@@ -99,7 +100,8 @@ para desenhar os gráficos).
 | **Wireshark:** capturas, ACKs, retransmissões, seleção do servidor | dissector `wireshark/rudp.lua` + capturas reais em `capturas/` ([seção 18](#18-testes-e-capturas-no-wireshark)) | Feito numa máquina; **falta a captura da seleção com duas máquinas** |
 | README com instruções | `README.md` | Feito |
 | Relatório final (SBC) | ainda não (pedido: só depois) | Pendente |
-| Bônus (dashboard, QUIC, nuvem) | não implementados (opcionais) — ver [seção 21](#21-limitações-e-melhorias-possíveis) | Opcional |
+| Bônus: dashboard web (RTT, throughput, perdas, retransmissões, janela atual) | `src/dashboard.py` + `src/dashboard.html` ([seção 23](#23-bônus-dashboard-web)) | Feito |
+| Bônus: funcionalidades do QUIC e implantação em nuvem | não implementados (opcionais) — ver [seção 21](#21-limitações-e-melhorias-possíveis) | Opcional |
 
 ---
 
@@ -194,6 +196,7 @@ não sabe nada de pacotes, ACKs ou perdas. Isso deixou o código da aplicação 
 | `src/common.py` | Protocolo de aplicação: `send_msg`/`recv_msg` (JSON com prefixo de tamanho), `sha256_file`, utilidades. |
 | `src/server.py` | Servidor: recebe pacotes, cria uma **sessão** (thread) por cliente, trata `AUTH/LIST/GET/PUT/QUIT`, responde `PING`. |
 | `src/client.py` | Cliente: escolhe servidor (mini-CDN), conecta, autentica, `list/get/put`, mostra hashes e métricas; modo interativo ou comando direto. |
+| `src/dashboard.py` / `src/dashboard.html` | Bônus: dashboard web. A thread amostradora lê `Connection.stats` e `Connection.info()` e o servidor HTTP entrega a página e o JSON. |
 | `src/experiments.py` | Automatiza os experimentos: cria o arquivo de 80 MB, sobe servidor, roda os 4 cenários, varredura de janela, mini-CDN, salva JSON/CSV e gera gráficos. |
 | `wireshark/rudp.lua` | Dissector: faz o Wireshark entender nosso cabeçalho e mostrar "DATA seq=…", "ACK …", "[RETRANSMISSAO]". |
 | `README.md` | Instruções de instalação, configuração e execução (exigido na entrega). |
@@ -1099,10 +1102,9 @@ ID* e controle de congestionamento.
 | Mini-CDN só olha RTT | não considera carga do servidor | combinar RTT, perda e carga; re-medir periodicamente |
 | Emulador dentro da aplicação | perdas não aparecem "na rede" para o Wireshark | `tc netem` (Linux) ou *clumsy* (Windows) |
 
-**Bônus não implementados** (opcionais, até 10 pontos): dashboard web, funcionalidades
-do QUIC (multiplexação, 0-RTT, criptografia, migração), implantação em nuvem (AWS,
-Azure, GCP, Oracle). A estrutura atual facilita adicionar qualquer um depois. Por
-exemplo, o dashboard só precisaria ler `Connection.info()` e `Stats`.
+**Bônus não implementados** (opcionais, até 10 pontos): funcionalidades do QUIC
+(multiplexação, 0-RTT, criptografia, migração) e implantação em nuvem (AWS, Azure, GCP,
+Oracle). O dashboard web foi implementado (seção 23).
 
 ---
 
@@ -1130,3 +1132,76 @@ exemplo, o dashboard só precisaria ler `Connection.info()` e `Stats`.
 - **SRTT / RTTVAR:** média suavizada e variação do RTT.
 - **Stop-and-Wait:** envia 1 pacote e espera o ACK antes do próximo.
 - **Throughput:** dados úteis por segundo.
+
+---
+
+## 23. Bônus: dashboard web
+
+O enunciado (seção 8) pede uma "Interface Web apresentando RTT, throughput, perdas,
+retransmissões e janela atual". Implementado em `src/dashboard.py` e `src/dashboard.html`,
+usando só a biblioteca padrão do Python (`http.server`).
+
+### 23.1 Arquitetura
+
+```
+ Connection (stats, info())          thread amostradora            servidor HTTP
+ contadores reais do protocolo  -->  a cada 0,5 s guarda um   -->   GET /            -> dashboard.html
+                                     ponto por conexão             GET /api/state  -> JSON
+                                     (até 360 pontos = 3 min)              |
+                                                                           v
+                                                       navegador: fetch a cada 0,5 s e
+                                                       desenho dos gráficos em <canvas>
+```
+
+- **Fontes de dados.** O servidor registra uma fonte que lista as sessões ativas
+  (`Server.sessions`); o cliente registra a sua única conexão. Cada fonte devolve o
+  objeto `Connection`, a atividade (ex.: `GET teste_80MB.bin`) e, opcionalmente, os
+  contadores do emulador de rede (`NetEmSocket.counters`).
+- **Amostragem.** Para cada conexão, a cada 0,5 s, lê `conn.stats.snapshot()` e
+  `conn.info()`. O throughput é a variação de `bytes_sent + bytes_received` dividida pelo
+  tempo; a taxa de retransmissão por segundo e os pacotes novos por segundo saem da
+  variação dos contadores.
+- **Sem bloqueio.** A leitura não toma o lock da conexão (são contadores inteiros e a
+  thread da conexão não é atrasada). Qualquer erro na amostragem é ignorado: o dashboard
+  nunca derruba o servidor ou o cliente.
+- **Conexões encerradas** ficam na lista (até 12), com o histórico, marcadas como
+  "encerrada".
+- **Sem internet.** A página não carrega bibliotecas externas: os gráficos são
+  desenhados com a API `<canvas>` em JavaScript puro.
+- **Segurança.** O servidor HTTP só aceita conexões do próprio computador
+  (`127.0.0.1`), a menos que se passe `--dashboard-host 0.0.0.0`. A página é só leitura:
+  não há nenhum comando que altere o programa.
+
+### 23.2 Métricas exibidas e como são calculadas
+
+| Métrica | Origem | Observação |
+|---|---|---|
+| RTT suavizado (SRTT) e RTO | `Connection.srtt` e `Connection.rto` (seção 9.6) | só quem **envia** dados mede RTT; a ponta que apenas recebe mostra "sem amostras" |
+| Throughput | Δ(`bytes_sent` + `bytes_received`) ÷ Δt | por intervalo de 0,5 s; mostra a oscilação causada por perdas |
+| Perdas | `retransmissions` ÷ `data_sent`, acumulada | **estimativa**, a mesma fórmula do cliente nos experimentos (seção 16): inclui retransmissões desnecessárias e não vê perdas de ACK |
+| Retransmissões | `retransmissions`, `timeouts`, `fast_retransmits` | total e a taxa por segundo |
+| Janela atual | janela configurada, janela efetiva = `min(janela, peer_limit - base)`, pacotes em voo = `next_seq - base`, janela anunciada por esta ponta = `_rwnd()` | a janela é fixa (sem controle de congestionamento); o que varia é o número de pacotes em voo |
+| Contadores de recepção | `duplicates`, `out_of_order`, `corrupted` | úteis no lado que recebe, onde o CRC descarta pacotes |
+| Perda emulada | `NetEmSocket.counters` | entrada e saída, quando o emulador está ligado naquele processo |
+
+### 23.3 Como rodar
+
+```powershell
+python server.py --dashboard            # http://localhost:8080
+python client.py --dashboard get ...    # http://localhost:8081 (fica no ar até Ctrl+C)
+```
+
+Opções: `--dashboard PORTA` e `--dashboard-host ENDERECO`. O emulador de rede fica no
+**cliente** nos experimentos; por isso, ao testar com `--rtt/--loss` no cliente, o
+painel do servidor mostra RTT e retransmissões reais, e o do cliente mostra a perda
+emulada aplicada.
+
+### 23.4 Limitações
+
+- A janela não é adaptativa: o gráfico de janela mostra um limite constante.
+- O dashboard acompanha apenas conexões do processo onde foi ligado (o do servidor não
+  vê o cliente, e vice-versa).
+- O histórico é mantido só na memória: ao reiniciar o programa, ele recomeça.
+- As amostras vêm de contadores lidos sem lock; uma amostra pode, no máximo, ser
+  ligeiramente defasada (menos de um pacote) em relação a outra.
+

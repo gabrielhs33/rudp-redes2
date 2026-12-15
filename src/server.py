@@ -27,6 +27,7 @@ import protocol as P
 from common import CHUNK, recv_msg, send_msg, sha256_file
 from connection import DEFAULT_WINDOW, Connection, ConnectionError_
 from netem import NetEmSocket
+from dashboard import Dashboard
 
 
 class Session:
@@ -37,6 +38,7 @@ class Session:
         self.addr = addr
         self.inbox = queue.Queue()
         self.authenticated = False
+        self.activity = None      # exibido no dashboard (ex.: "GET arquivo")
         self.conn = Connection(
             send_raw=lambda data: server.sock.sendto(data, addr),
             recv_raw=self._recv_raw,
@@ -113,9 +115,17 @@ class Session:
             send_msg(self.conn, {"ok": True, "files": self.server.list_files()})
             self.log("LIST")
         elif cmd == "GET":
-            self.cmd_get(msg)
+            self.activity = f"GET {msg.get('name')}"
+            try:
+                self.cmd_get(msg)
+            finally:
+                self.activity = None
         elif cmd == "PUT":
-            self.cmd_put(msg)
+            self.activity = f"PUT {msg.get('name')}"
+            try:
+                self.cmd_put(msg)
+            finally:
+                self.activity = None
         else:
             send_msg(self.conn, {"ok": False, "error": f"comando desconhecido: {cmd}"})
         return True
@@ -232,6 +242,33 @@ class Server:
         for key in [k for k in self.hash_cache if k[0] == path]:
             del self.hash_cache[key]
 
+    # ------------------------------------------------------------ dashboard
+    def start_dashboard(self, host, port):
+        dash = Dashboard("Servidor RUDP", "Servidor de arquivos | transporte confiável sobre UDP",
+                         host, port)
+
+        def fonte():
+            with self.lock:
+                sessoes = list(self.sessions.items())
+            out = []
+            for addr, sess in sessoes:
+                out.append({"id": f"{addr[0]}:{addr[1]}",
+                            "label": f"Cliente {addr[0]}:{addr[1]}",
+                            "conn": sess.conn, "activity": sess.activity,
+                            "extra": self._netem_info})
+            return out
+
+        dash.add_source(fonte)
+        try:
+            url = dash.start()
+        except OSError as e:
+            print(f"AVISO: dashboard nao iniciou na porta {port}: {e}")
+            return
+        print(f"Dashboard: {url}")
+
+    def _netem_info(self):
+        return {"emulating": self.sock.emulating, "netem": dict(self.sock.counters)}
+
     # ------------------------------------------------------------ sessoes
     def remove_session(self, addr):
         with self.lock:
@@ -285,6 +322,11 @@ def main():
     ap.add_argument("--loss", type=float, default=0, help="taxa de perda emulada (0 a 1)")
     ap.add_argument("--corrupt", type=float, default=0, help="taxa de corrupcao emulada (0 a 1)")
     ap.add_argument("--verbose", action="store_true", help="mostra retransmissoes etc.")
+    ap.add_argument("--dashboard", nargs="?", type=int, const=8080, default=None, metavar="PORTA",
+                    help="liga o dashboard web (porta TCP, padrao 8080)")
+    ap.add_argument("--dashboard-host", default="127.0.0.1",
+                    help="endereco do dashboard (padrao 127.0.0.1; use 0.0.0.0 para abrir "
+                         "de outro computador)")
     args = ap.parse_args()
 
     try:
@@ -294,6 +336,8 @@ def main():
         print(f"ERRO: nao foi possivel abrir a porta UDP {args.port}: {e}")
         print("Outra aplicacao ja esta usando essa porta? Tente --port com outro numero.")
         raise SystemExit(1)
+    if args.dashboard is not None:
+        server.start_dashboard(args.dashboard_host, args.dashboard)
     try:
         server.serve_forever()
     except KeyboardInterrupt:

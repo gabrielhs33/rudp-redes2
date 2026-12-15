@@ -29,6 +29,7 @@
 - [Parte 14 — Decisões que tomamos e o que ainda falta](#parte-14--decisões-que-tomamos-e-o-que-ainda-falta)
 - [Parte 15 — Problemas comuns e como resolver](#parte-15--problemas-comuns-e-como-resolver)
 - [Parte 16 — Folha de cola (decorar antes da apresentação)](#parte-16--folha-de-cola-decorar-antes-da-apresentação)
+- [Parte 17 — Bônus: o dashboard web](#parte-17--bônus-o-dashboard-web)
 
 ---
 
@@ -181,8 +182,8 @@ evidências de **ACKs**, **retransmissões** e da **escolha do servidor**.
 ### 2.6 Bônus (opcional, até 10 pontos)
 
 Dashboard web; funcionalidades do QUIC (múltiplos fluxos, conexão rápida, criptografia,
-migração de conexão); implantação em nuvem (AWS, Azure, Google, Oracle). **Nada disso foi
-feito** (é opcional).
+migração de conexão); implantação em nuvem (AWS, Azure, Google, Oracle). **Feito: o
+dashboard web** (Parte 17). **Não feitos:** QUIC e nuvem (opcionais).
 
 ### 2.7 Entrega
 
@@ -233,7 +234,8 @@ confiável"), que nós criamos.
 | Captura da **seleção do servidor** | ⚠️ **falta vocês fazerem** | junto com a mini-CDN em duas máquinas |
 | README | ✅ | `README.md` |
 | Relatório SBC | ⏳ ainda não | ficou para depois, por decisão do grupo |
-| Bônus | ❌ não feito | opcional |
+| Bônus: dashboard web | ✅ feito | Parte 17 |
+| Bônus: QUIC e nuvem | ❌ não feitos | opcionais |
 
 ### 3.3 Os arquivos da pasta e para que servem
 
@@ -1262,7 +1264,7 @@ perdas" e "detecção de falhas" com bom desempenho.
 3. **Relatório no modelo SBC** (pode usar este guia, o `DOCUMENTO_EXPLICATIVO.md`, os
    gráficos e o `resultados.csv`).
 4. Recomendado: rodar `python experiments.py --reps 3 --janelas` para ter médias.
-5. Bônus, se quiserem (opcional).
+5. Bônus restantes, se quiserem (opcional): funcionalidades do QUIC e nuvem. O dashboard já está feito.
 
 ---
 
@@ -1302,3 +1304,67 @@ perdas" e "detecção de falhas" com bom desempenho.
 11. **Perda derruba muito** porque trava a janela por ~2 RTTs a cada perda.
 12. **Mini-CDN:** 5 PINGs, mediana, escolhe o menor RTT; impacto medido nas duas máquinas; CDNs fazem isso com DNS/anycast/medições.
 13. **Limitações:** sem controle de congestionamento, senha em texto puro, limite do Python.
+
+---
+
+# Parte 17 — Bônus: o dashboard web
+
+O enunciado oferece até 10 pontos de bônus (seção 8). Fizemos o **Dashboard Web**: uma
+página que mostra **RTT, throughput, perdas, retransmissões e janela atual** enquanto
+uma transferência acontece.
+
+### 17.1 O que é, em palavras simples
+
+É uma página de monitoramento, parecida com as de ferramentas de rede. O programa
+(servidor ou cliente) abre uma porta de web (HTTP) no próprio computador. O navegador
+pede os números a cada meio segundo e desenha os gráficos. Não precisa de internet nem de
+instalar nada.
+
+### 17.2 Como mostrar na apresentação
+
+1. Abra um PowerShell na pasta `src` e ligue o servidor com o painel:
+
+   ```powershell
+   python server.py --dashboard
+   ```
+
+2. No navegador, abra `http://localhost:8080`. Aparece a página vazia, com "sem conexões".
+3. Num segundo PowerShell, faça um download lento, com atraso e perda:
+
+   ```powershell
+   python client.py --rtt 100 --loss 0.05 get teste_80MB.bin
+   ```
+
+4. Volte ao navegador: os cartões e gráficos se mexem. Dura cerca de 1 minuto.
+
+### 17.3 Como ler cada parte (para explicar ao professor)
+
+| Parte da página | O que significa |
+|---|---|
+| **RTT suavizado** | o tempo de ida e volta médio, medido pelo servidor com os ACKs. Perto do RTT configurado (100 ms) |
+| **RTO** (linha tracejada) | o tempo que o servidor espera antes de reenviar um pacote sem ACK |
+| **Throughput** | velocidade da transferência, a cada 0,5 s. Oscila porque cada perda trava a janela |
+| **Janela de envio** | quantos pacotes podem estar no ar de uma vez (512, fixo) |
+| **Pacotes em voo** | quantos estão no ar agora, esperando ACK. Fica colado na janela (512) quando a rede é o gargalo |
+| **Retransmissões** | quantos pacotes foram reenviados, separados em timeout e retransmissão rápida |
+| **Taxa de perda estimada** | retransmissões ÷ pacotes enviados. Com 5 % de perda emulada fica perto de 5 % (nos nossos testes, 5,3 %) |
+
+### 17.4 Cuidados e honestidade
+
+- **Os números são reais:** vêm dos mesmos contadores usados nos experimentos. A página
+  só desenha.
+- **A janela não muda sozinha:** o nosso protocolo não tem controle de congestionamento.
+  Se o professor perguntar "por que a janela fica reta?", é essa a resposta (já está nas
+  limitações). O que varia é o número de pacotes em voo.
+- **Quem mede o quê:** RTT, perdas e retransmissões são medidos por **quem envia** os
+  dados. Num download, o servidor envia, então olhe o painel do **servidor**. O painel do
+  cliente (`python client.py --dashboard ...`) mostra a vazão e os contadores de recepção
+  (duplicados, fora de ordem, descartados por CRC) e é o certo para ver um **upload**.
+- **Taxa de perda** é uma estimativa (inclui retransmissões desnecessárias).
+- No cliente, o painel continua no ar depois do comando; **Ctrl + C** encerra.
+
+### 17.5 Onde está o código
+
+`src/dashboard.py` (a thread que lê os contadores e o servidor HTTP) e
+`src/dashboard.html` (a página). Explicação técnica: `DOCUMENTO_EXPLICATIVO.md`, seção 23.
+

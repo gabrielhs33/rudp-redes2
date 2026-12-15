@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RUDP - Painel de monitoramento</title>
+<style>
+  :root {
+    --bg: #f2f4f7;
+    --panel: #ffffff;
+    --border: #cfd6df;
+    --header: #1f2f46;
+    --text: #1d2733;
+    --muted: #5a6776;
+    --blue: #1f5a96;
+    --slate: #5f6b7a;
+    --red: #a32a2a;
+    --ok: #1d6b3a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 14px;
+  }
+  header { background: var(--header); color: #fff; }
+  .topbar {
+    max-width: 1280px; margin: 0 auto; padding: 14px 20px;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  }
+  .topbar h1 { margin: 0; font-size: 18px; font-weight: 600; letter-spacing: .2px; }
+  .topbar .sub { font-size: 12.5px; color: #c4cedb; margin-top: 2px; }
+  .status { font-size: 12.5px; color: #c4cedb; text-align: right; }
+  .status b { color: #fff; font-weight: 600; }
+  main { max-width: 1280px; margin: 0 auto; padding: 18px 20px 40px; }
+
+  .toolbar {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    background: var(--panel); border: 1px solid var(--border); padding: 10px 14px; margin-bottom: 16px;
+  }
+  .toolbar label { font-weight: 600; font-size: 13px; }
+  .toolbar select {
+    font: inherit; padding: 5px 8px; border: 1px solid var(--border); background: #fff; color: var(--text);
+    min-width: 320px; max-width: 100%;
+  }
+  .badge { font-size: 12px; padding: 2px 8px; border: 1px solid var(--border); color: var(--muted); }
+  .badge.on { color: var(--ok); border-color: var(--ok); }
+
+  .tiles { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin-bottom: 16px; }
+  .tile { background: var(--panel); border: 1px solid var(--border); border-top: 3px solid var(--blue); padding: 12px 14px; }
+  .tile.alert { border-top-color: var(--red); }
+  .tile h3 { margin: 0 0 6px; font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); }
+  .tile .v { font-size: 24px; font-weight: 600; line-height: 1.15; }
+  .tile .v small { font-size: 13px; font-weight: 400; color: var(--muted); margin-left: 3px; }
+  .tile .s { margin-top: 6px; font-size: 12px; color: var(--muted); min-height: 30px; }
+
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+  .panel { background: var(--panel); border: 1px solid var(--border); }
+  .panel > .head {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap;
+    padding: 9px 14px; border-bottom: 1px solid var(--border); background: #f8f9fb;
+  }
+  .panel > .head h2 { margin: 0; font-size: 13.5px; font-weight: 600; }
+  .legend { font-size: 12px; color: var(--muted); display: flex; gap: 14px; flex-wrap: wrap; }
+  .legend i { display: inline-block; width: 18px; height: 0; border-top: 2px solid; vertical-align: middle; margin-right: 5px; }
+  .panel .body { padding: 10px 12px 12px; }
+  canvas { width: 100%; height: 210px; display: block; }
+  .nodata { color: var(--muted); font-size: 12.5px; padding: 6px 2px 0; min-height: 18px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 7px 10px; text-align: left; border-bottom: 1px solid #e4e8ee; }
+  th { font-size: 12px; font-weight: 600; color: var(--muted); background: #f8f9fb; text-transform: uppercase; letter-spacing: .3px; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  tbody tr.sel { background: #e8f0f9; }
+  #tbl-conn tbody tr { cursor: pointer; }
+  #tbl-conn tbody tr:hover { background: #eef3f9; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+  .kv td:first-child { color: var(--muted); width: 56%; }
+  .kv td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+
+  .defs { font-size: 12.5px; color: var(--muted); line-height: 1.55; padding: 12px 16px; }
+  .defs b { color: var(--text); }
+  .defs p { margin: 0 0 6px; }
+  footer { text-align: center; font-size: 12px; color: var(--muted); margin-top: 18px; }
+
+  @media (max-width: 1100px) { .tiles { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 800px)  { .grid, .two { grid-template-columns: 1fr; } .tiles { grid-template-columns: repeat(2, 1fr); } }
+</style>
+</head>
+<body>
+<header>
+  <div class="topbar">
+    <div>
+      <h1>RUDP - Painel de monitoramento</h1>
+      <div class="sub" id="subtitle">Transporte confiável sobre UDP | CSI510 Redes de Computadores II</div>
+    </div>
+    <div class="status">
+      <div>Origem dos dados: <b id="role">-</b></div>
+      <div>Atualização: <b id="link">aguardando</b> | <span id="clock">-</span></div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="toolbar">
+    <label for="sel">Conexão exibida</label>
+    <select id="sel"></select>
+    <span class="badge" id="state-badge">-</span>
+    <span class="badge" id="activity-badge">-</span>
+  </div>
+
+  <section class="tiles">
+    <div class="tile"><h3>RTT suavizado</h3><div class="v" id="k-rtt">-</div><div class="s" id="k-rtt-s"></div></div>
+    <div class="tile"><h3>Throughput atual</h3><div class="v" id="k-thr">-</div><div class="s" id="k-thr-s"></div></div>
+    <div class="tile alert"><h3>Taxa de perda estimada</h3><div class="v" id="k-loss">-</div><div class="s" id="k-loss-s"></div></div>
+    <div class="tile alert"><h3>Retransmissões</h3><div class="v" id="k-retx">-</div><div class="s" id="k-retx-s"></div></div>
+    <div class="tile"><h3>Janela de envio</h3><div class="v" id="k-win">-</div><div class="s" id="k-win-s"></div></div>
+    <div class="tile"><h3>Pacotes em voo</h3><div class="v" id="k-fly">-</div><div class="s" id="k-fly-s"></div></div>
+  </section>
+
+  <section class="grid">
+    <div class="panel">
+      <div class="head"><h2>RTT (ms)</h2>
+        <div class="legend"><span><i style="border-color:var(--blue)"></i>RTT suavizado (SRTT)</span><span><i style="border-color:var(--slate);border-top-style:dashed"></i>Timeout de retransmissão (RTO)</span></div></div>
+      <div class="body"><canvas id="c-rtt"></canvas><div class="nodata" id="n-rtt"></div></div>
+    </div>
+    <div class="panel">
+      <div class="head"><h2>Throughput (MB/s)</h2>
+        <div class="legend"><span><i style="border-color:var(--blue)"></i>Vazão da conexão por intervalo</span></div></div>
+      <div class="body"><canvas id="c-thr"></canvas><div class="nodata" id="n-thr"></div></div>
+    </div>
+    <div class="panel">
+      <div class="head"><h2>Janela (pacotes)</h2>
+        <div class="legend"><span><i style="border-color:var(--blue)"></i>Pacotes em voo</span><span><i style="border-color:var(--slate);border-top-style:dashed"></i>Janela efetiva de envio</span></div></div>
+      <div class="body"><canvas id="c-win"></canvas><div class="nodata" id="n-win"></div></div>
+    </div>
+    <div class="panel">
+      <div class="head"><h2>Retransmissões acumuladas</h2>
+        <div class="legend"><span><i style="border-color:var(--red)"></i>Total de pacotes retransmitidos</span></div></div>
+      <div class="body"><canvas id="c-retx"></canvas><div class="nodata" id="n-retx"></div></div>
+    </div>
+    <div class="panel">
+      <div class="head"><h2>Taxa de perda estimada (%)</h2>
+        <div class="legend"><span><i style="border-color:var(--red)"></i>Retransmissões / pacotes de dados enviados (acumulada)</span></div></div>
+      <div class="body"><canvas id="c-loss"></canvas><div class="nodata" id="n-loss"></div></div>
+    </div>
+    <div class="panel">
+      <div class="head"><h2>Pacotes de dados por segundo</h2>
+        <div class="legend"><span><i style="border-color:var(--blue)"></i>Novos</span><span><i style="border-color:var(--red)"></i>Retransmitidos</span></div></div>
+      <div class="body"><canvas id="c-pps"></canvas><div class="nodata" id="n-pps"></div></div>
+    </div>
+  </section>
+
+  <section class="two">
+    <div class="panel">
+      <div class="head"><h2>Contadores da conexão selecionada</h2></div>
+      <table class="kv" id="tbl-kv"><tbody></tbody></table>
+    </div>
+    <div class="panel">
+      <div class="head"><h2>Conexões</h2><span class="legend">clique numa linha para exibir</span></div>
+      <table id="tbl-conn">
+        <thead><tr><th>Conexão</th><th>Estado</th><th class="num">Duração</th><th class="num">Vazão</th><th class="num">RTT</th><th class="num">Retx</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="head"><h2>Definição das métricas</h2></div>
+    <div class="defs">
+      <p><b>RTT suavizado (SRTT):</b> média móvel das amostras de ida e volta (pacote de dados até o ACK correspondente), no cálculo da RFC 6298. Só pacotes que nunca foram retransmitidos geram amostra (algoritmo de Karn). Como o RTT é medido por quem envia dados, a ponta que apenas recebe não tem esse valor.</p>
+      <p><b>RTO:</b> tempo limite de retransmissão, calculado como SRTT + 4 x variação do RTT, com mínimo de 200 ms.</p>
+      <p><b>Throughput:</b> bytes de dados enviados e recebidos na conexão, divididos pelo tempo entre duas amostras (0,5 s).</p>
+      <p><b>Taxa de perda estimada:</b> pacotes retransmitidos dividido por pacotes de dados enviados. É uma estimativa: inclui retransmissões desnecessárias e não vê perdas de ACK.</p>
+      <p><b>Janela efetiva de envio:</b> o menor valor entre a janela configurada e o espaço que o receptor anunciou. <b>Pacotes em voo:</b> enviados e ainda não confirmados.</p>
+    </div>
+  </section>
+  <footer>Os valores mostrados são os contadores do próprio protocolo, lidos a cada 0,5 s. Esta página não usa recursos externos.</footer>
+</main>
+
+<script>
+"use strict";
+var COLORS = { blue: "#1f5a96", slate: "#5f6b7a", red: "#a32a2a", grid: "#e4e8ee", axis: "#5a6776" };
+var state = null, selected = "auto", failures = 0;
+
+function $(id) { return document.getElementById(id); }
+function fmt(v, d) {
+  if (v === null || v === undefined || isNaN(v)) return "-";
+  return Number(v).toLocaleString("pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d });
+}
+function fmtInt(v) { return (v === null || v === undefined) ? "-" : Number(v).toLocaleString("pt-BR"); }
+function bytes(v) {
+  if (v === null || v === undefined) return "-";
+  var u = ["B", "KB", "MB", "GB"], i = 0;
+  while (v >= 1024 && i < u.length - 1) { v /= 1024; i++; }
+  return fmt(v, i ? 1 : 0) + " " + u[i];
+}
+function dur(s) {
+  s = Math.max(0, Math.round(s));
+  var m = Math.floor(s / 60), r = s % 60;
+  return m ? m + " min " + (r < 10 ? "0" : "") + r + " s" : r + " s";
+}
+function setHTML(id, html) { $(id).innerHTML = html; }
+function setText(id, t) { $(id).textContent = t; }
+function esc(s) { var d = document.createElement("div"); d.textContent = s === null || s === undefined ? "" : String(s); return d.innerHTML; }
+
+/* ---------------- gráfico de linhas em canvas ---------------- */
+function niceMax(v) {
+  if (!(v > 0)) return 1;
+  var e = Math.pow(10, Math.floor(Math.log10(v))), f = v / e;
+  var n = f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10;
+  return n * e;
+}
+function drawChart(canvasId, ts, defs, opt) {
+  var cv = $(canvasId), dpr = window.devicePixelRatio || 1;
+  var w = cv.clientWidth, h = cv.clientHeight;
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+  }
+  var g = cv.getContext("2d");
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.clearRect(0, 0, w, h);
+  var L = 54, R = 12, T = 8, B = 26, pw = w - L - R, ph = h - T - B;
+  var tmax = ts.length ? ts[ts.length - 1] : 0;
+  var span = ts.length ? Math.max(30, tmax - ts[0]) : 30;
+  var ymax = opt.minMax || 1;
+  defs.forEach(function (d) { d.data.forEach(function (v) { if (v !== null && v !== undefined && v > ymax) ymax = v; }); });
+  ymax = niceMax(ymax * 1.08);
+  function X(t) { return L + pw - (tmax - t) / span * pw; }
+  function Y(v) { return T + ph - v / ymax * ph; }
+
+  g.font = "11px 'Segoe UI', Arial, sans-serif";
+  g.textBaseline = "middle"; g.textAlign = "right";
+  var step5 = ymax / 5, dec = step5 >= 1 ? 0 : step5 >= 0.1 ? 1 : 2;
+  for (var i = 0; i <= 5; i++) {
+    var val = step5 * i, y = Y(val);
+    g.strokeStyle = COLORS.grid; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(L, Math.round(y) + .5); g.lineTo(L + pw, Math.round(y) + .5); g.stroke();
+    g.fillStyle = COLORS.axis;
+    g.fillText(fmt(val, dec), L - 7, y);
+  }
+  g.textAlign = "center"; g.textBaseline = "top";
+  var step = span <= 45 ? 10 : span <= 100 ? 20 : 30;
+  for (var s = 0; s <= span; s += step) {
+    var x = X(tmax - s);
+    g.fillStyle = COLORS.axis;
+    g.fillText(s === 0 ? "agora" : "-" + s + " s", x, T + ph + 7);
+    g.strokeStyle = COLORS.grid;
+    g.beginPath(); g.moveTo(Math.round(x) + .5, T); g.lineTo(Math.round(x) + .5, T + ph); g.stroke();
+  }
+  g.strokeStyle = "#9aa5b3"; g.lineWidth = 1;
+  g.beginPath(); g.moveTo(L + .5, T); g.lineTo(L + .5, T + ph); g.lineTo(L + pw, T + ph + .5); g.stroke();
+
+  var any = false;
+  defs.forEach(function (d) {
+    g.strokeStyle = d.color; g.lineWidth = 2; g.setLineDash(d.dash || []);
+    g.beginPath();
+    var pen = false;
+    for (var k = 0; k < ts.length; k++) {
+      var v = d.data[k];
+      if (v === null || v === undefined) { pen = false; continue; }
+      any = true;
+      var px = X(ts[k]), py = Y(v);
+      if (!pen) { g.moveTo(px, py); pen = true; } else { g.lineTo(px, py); }
+      if (ts.length === 1) { g.lineTo(px + 1, py); }
+    }
+    g.stroke(); g.setLineDash([]);
+  });
+  return any;
+}
+
+/* ---------------- atualização da página ---------------- */
+function pickConnection() {
+  var cs = state.connections;
+  if (!cs.length) return null;
+  if (selected !== "auto") {
+    for (var i = 0; i < cs.length; i++) if (cs[i].id === selected) return cs[i];
+  }
+  var act = cs.filter(function (c) { return c.active; });
+  var pool = act.length ? act : cs;
+  return pool[pool.length - 1];
+}
+
+function updateSelect(cur) {
+  var sel = $("sel"), cs = state.connections;
+  var sig = cs.map(function (c) { return c.id + (c.active ? "1" : "0"); }).join("|") + "|" + selected;
+  if (sel.dataset.sig === sig) return;
+  sel.dataset.sig = sig;
+  var h = '<option value="auto">Automática (conexão ativa mais recente)</option>';
+  cs.forEach(function (c) {
+    h += '<option value="' + esc(c.id) + '">' + esc(c.label) + (c.active ? " (ativa)" : " (encerrada)") + "</option>";
+  });
+  sel.innerHTML = h;
+  sel.value = selected;
+}
+
+function row(k, v) { return "<tr><td>" + k + "</td><td>" + v + "</td></tr>"; }
+
+function render() {
+  var cs = state.connections, cur = pickConnection();
+  setText("role", state.role);
+  setText("subtitle", state.title);
+  setText("clock", new Date().toLocaleTimeString("pt-BR"));
+  updateSelect(cur);
+
+  if (!cur) {
+    ["k-rtt", "k-thr", "k-loss", "k-retx", "k-win", "k-fly"].forEach(function (id) { setText(id, "-"); setText(id + "-s", ""); });
+    setText("state-badge", "sem conexões"); $("state-badge").className = "badge";
+    setText("activity-badge", "aguardando um cliente");
+    $("tbl-kv").querySelector("tbody").innerHTML = row("Nenhuma conexão foi registrada ainda", "-");
+    $("tbl-conn").querySelector("tbody").innerHTML = "";
+    var empty = { t: [], d: [] };
+    ["c-rtt", "c-thr", "c-win", "c-retx", "c-loss", "c-pps"].forEach(function (id) { drawChart(id, [], [], {}); });
+    return;
+  }
+
+  var c = cur.current, S = cur.series, ex = c.extra || {};
+  $("state-badge").textContent = cur.active ? "ativa" : "encerrada";
+  $("state-badge").className = "badge" + (cur.active ? " on" : "");
+  setText("activity-badge", cur.activity ? cur.activity : "sem transferência em andamento");
+
+  /* cartões */
+  if (c.srtt_ms !== null && c.srtt_ms !== undefined) {
+    setHTML("k-rtt", fmt(c.srtt_ms, 1) + "<small>ms</small>");
+    setText("k-rtt-s", "RTO " + fmt(c.rto_ms, 0) + " ms | mín " + fmt(c.rtt_min_ms, 1) + " | máx " + fmt(c.rtt_max_ms, 1));
+  } else {
+    setText("k-rtt", "-");
+    setText("k-rtt-s", ex.ping_rtt_ms ? "Sem amostras: esta ponta só recebe dados. RTT medido por PING: " + fmt(ex.ping_rtt_ms, 1) + " ms"
+                                     : "Sem amostras: esta ponta não enviou dados.");
+  }
+  var thr = c.thr_MBps;
+  setHTML("k-thr", thr === null || thr === undefined ? "-" : fmt(thr, 2) + "<small>MB/s</small>");
+  setText("k-thr-s", (thr === null || thr === undefined ? "" : fmt(thr * 8, 1) + " Mbit/s | ") + "pico " + fmt(cur.peak_thr_MBps, 2) + " MB/s");
+  var receiver = c.data_received > 50 && c.data_received > 10 * c.data_sent;
+  setHTML("k-loss", receiver || c.loss_pct === null || c.loss_pct === undefined ? "-" : fmt(c.loss_pct, 2) + "<small>%</small>");
+  var emu = ex.netem && ex.emulating ? ex.netem : null,
+      ls = receiver ? "Esta ponta recebe os dados: as retransmissões são contadas por quem envia (painel do servidor)."
+                    : "retransmissões / pacotes de dados enviados";
+  if (emu) {
+    var pin = emu.in_total ? emu.in_dropped / emu.in_total * 100 : 0, pout = emu.out_total ? emu.out_dropped / emu.out_total * 100 : 0;
+    ls += (receiver ? " Perda emulada aqui:" : " | perda emulada:") + " entrada " + fmt(pin, 2) + " %, saída " + fmt(pout, 2) + " %";
+  }
+  setText("k-loss-s", ls);
+  setText("k-retx", fmtInt(c.retransmissions));
+  setText("k-retx-s", (receiver ? "(desta ponta) " : "") + "por timeout: " + fmtInt(c.timeouts) + " | retransmissão rápida: " + fmtInt(c.fast_retransmits));
+  setHTML("k-win", fmtInt(c.window_eff) + "<small>pacotes</small>");
+  setText("k-win-s", "configurada: " + fmtInt(c.window_cfg) + " | anunciada por esta ponta: " + fmtInt(c.rwnd));
+  setText("k-fly", fmtInt(c.in_flight));
+  setText("k-fly-s", "enviados, aguardando ACK");
+
+  /* gráficos */
+  var t = S.t;
+  var a = drawChart("c-rtt", t, [
+    { data: S.srtt_ms, color: COLORS.blue }, { data: S.rto_ms, color: COLORS.slate, dash: [6, 4] }], {});
+  setText("n-rtt", a ? "" : "Sem amostras de RTT nesta ponta (só quem envia dados mede o RTT).");
+  a = drawChart("c-thr", t, [{ data: S.thr_MBps, color: COLORS.blue }], {});
+  setText("n-thr", a ? "" : "Sem dados ainda.");
+  a = drawChart("c-win", t, [
+    { data: S.in_flight, color: COLORS.blue }, { data: S.window_eff, color: COLORS.slate, dash: [6, 4] }], { minMax: 4 });
+  setText("n-win", "");
+  a = drawChart("c-retx", t, [{ data: S.retx, color: COLORS.red }], { minMax: 4 });
+  setText("n-retx", "");
+  a = drawChart("c-loss", t, [{ data: S.loss_pct, color: COLORS.red }], { minMax: 1 });
+  setText("n-loss", a ? "" : "A taxa aparece quando esta ponta enviar dados.");
+  a = drawChart("c-pps", t, [
+    { data: S.new_ps, color: COLORS.blue }, { data: S.retx_ps, color: COLORS.red }], { minMax: 10 });
+  setText("n-pps", a ? "" : "Sem dados ainda.");
+
+  /* contadores */
+  var kv = "";
+  var inicio = new Date(cur.start * 1000).toLocaleTimeString("pt-BR");
+  kv += row("Início", inicio);
+  kv += row("Duração", dur((cur.end || state.now) - cur.start));
+  kv += row("Bytes enviados / recebidos", bytes(c.bytes_sent) + " / " + bytes(c.bytes_received));
+  kv += row("Pacotes de dados enviados / recebidos", fmtInt(c.data_sent) + " / " + fmtInt(c.data_received));
+  kv += row("ACKs enviados / recebidos", fmtInt(c.acks_sent) + " / " + fmtInt(c.acks_received));
+  kv += row("Retransmissões (timeout / rápidas)", fmtInt(c.timeouts) + " / " + fmtInt(c.fast_retransmits));
+  kv += row("RTT médio das amostras", c.rtt_avg_ms === null ? "-" : fmt(c.rtt_avg_ms, 1) + " ms");
+  kv += row("Pacotes duplicados recebidos", fmtInt(c.duplicates));
+  kv += row("Pacotes recebidos fora de ordem", fmtInt(c.out_of_order));
+  kv += row("Descartados por CRC-32 inválido", fmtInt(c.corrupted));
+  if (ex.ping_rtt_ms) kv += row("RTT do PING (escolha do servidor)", fmt(ex.ping_rtt_ms, 1) + " ms");
+  if (ex.netem) {
+    var n = ex.netem;
+    kv += row("Emulador de rede", ex.emulating ? "ligado" : "desligado");
+    if (ex.emulating) {
+      kv += row("Pacotes descartados na entrada", fmtInt(n.in_dropped) + " de " + fmtInt(n.in_total));
+      kv += row("Pacotes descartados na saída", fmtInt(n.out_dropped) + " de " + fmtInt(n.out_total));
+      kv += row("Pacotes corrompidos pelo emulador", fmtInt(n.corrupted));
+    }
+  }
+  $("tbl-kv").querySelector("tbody").innerHTML = kv;
+
+  /* tabela de conexões (mais recentes primeiro) */
+  var rows = "";
+  cs.slice().reverse().forEach(function (x) {
+    var cc = x.current || {};
+    rows += '<tr data-id="' + esc(x.id) + '"' + (x.id === cur.id ? ' class="sel"' : "") + ">" +
+      "<td>" + esc(x.label) + (x.activity ? "<br><span style='color:#5a6776;font-size:12px'>" + esc(x.activity) + "</span>" : "") + "</td>" +
+      "<td>" + (x.active ? "ativa" : "encerrada") + "</td>" +
+      '<td class="num">' + dur((x.end || state.now) - x.start) + "</td>" +
+      '<td class="num">' + (x.active && cc.thr_MBps !== null && cc.thr_MBps !== undefined ? fmt(cc.thr_MBps, 2) + " MB/s" : "-") + "</td>" +
+      '<td class="num">' + (cc.srtt_ms ? fmt(cc.srtt_ms, 1) + " ms" : "-") + "</td>" +
+      '<td class="num">' + fmtInt(cc.retransmissions) + "</td></tr>";
+  });
+  $("tbl-conn").querySelector("tbody").innerHTML = rows;
+}
+
+function poll() {
+  fetch("/api/state", { cache: "no-store" })
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function (j) { state = j; failures = 0; setText("link", "ativa"); render(); })
+    .catch(function () {
+      failures++;
+      if (failures >= 2) setText("link", "sem comunicação com o programa");
+    });
+}
+
+$("sel").addEventListener("change", function () { selected = this.value; if (state) render(); });
+$("tbl-conn").querySelector("tbody").addEventListener("click", function (e) {
+  var tr = e.target.closest("tr"); if (!tr) return;
+  selected = tr.getAttribute("data-id"); if (state) render();
+});
+window.addEventListener("resize", function () { if (state) render(); });
+poll(); setInterval(poll, 500);
+</script>
+</body>
+</html>

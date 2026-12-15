@@ -59,7 +59,8 @@ Cada linha é um item do enunciado (o número entre parênteses é a seção do 
 | (6) Relatório responde: qual servidor, qual impacto, relação com CDN | ⚠️ "qual servidor" e "impacto" dependem do teste acima; a relação com CDN está explicada no `DOCUMENTO_EXPLICATIVO.md` (seção 17) | — |
 | (7) Capturas do Wireshark, evidência de ACKs e retransmissões | ✅ feitas (loopback, uma máquina) | 6.7 |
 | (7) Evidência da seleção do servidor no Wireshark | ⚠️ **falta**: precisa das duas máquinas | `GUIA_DOIS_DISPOSITIVOS.md` |
-| (8) Bônus: dashboard web, funções do QUIC, nuvem | ❌ **não implementado** (é opcional) | — |
+| (8) Bônus: dashboard web (RTT, throughput, perdas, retransmissões, janela atual) | ✅ feito | [6.8](#68-bônus-dashboard-web-seção-8) |
+| (8) Bônus: funcionalidades do QUIC e implantação em nuvem | ❌ **não implementados** (opcionais) | — |
 | (9) Código-fonte completo | ✅ pasta `src/` | — |
 | (9) README com compilação, configuração e execução | ✅ este arquivo | — |
 | (9) Relatório final no modelo SBC | ❌ **não feito** | — |
@@ -149,6 +150,8 @@ src/common.py        mensagens da aplicação (JSON), SHA-256, utilidades
 src/server.py        servidor de arquivos
 src/client.py        cliente (comandos diretos ou modo interativo) + escolha do servidor
 src/experiments.py   roda os 4 cenários do enunciado e gera tabelas e gráficos
+src/dashboard.py     dashboard web (bônus): amostragem e servidor HTTP
+src/dashboard.html   a página do dashboard (HTML, CSS e JavaScript, sem bibliotecas)
 server_files/        arquivos que o servidor oferece (e onde ficam os uploads)
 downloads/           onde o cliente salva os downloads (criada sozinha)
 results/             resultados medidos: resultados.csv/.json, gráficos, logs de cada execução
@@ -459,10 +462,64 @@ A perda é emulada **dentro do cliente**: um pacote "perdido" na chegada aparece
 captura, mas o programa o ignora. Por isso a captura pode mostrar o servidor reenviando
 um pacote que já tinha aparecido antes. É esperado.
 
-### 6.8 Bônus (seção 8, opcional)
+### 6.8 Bônus: dashboard web (seção 8)
 
-**Nada do bônus foi implementado** (dashboard web, funções do QUIC, nuvem). Se o grupo
-quiser fazer, é trabalho novo.
+Implementado o **Dashboard Web**: uma página que mostra, em tempo real, **RTT, throughput,
+perdas, retransmissões e janela atual**, com gráficos e contadores. Os outros dois
+bônus (funcionalidades do QUIC e implantação em nuvem) **não foram implementados**.
+
+**Como usar.** Ligue o dashboard no **servidor** (que é quem envia os dados num download,
+e por isso quem mede RTT, perdas e retransmissões):
+
+```powershell
+python server.py --dashboard
+```
+
+Ele imprime `Dashboard: http://localhost:8080`. Abra esse endereço no navegador e, em
+outro PowerShell, faça uma transferência com atraso e perda para ver os gráficos se
+mexerem:
+
+```powershell
+python client.py --rtt 100 --loss 0.05 get teste_80MB.bin
+```
+
+O cliente também tem o seu painel (útil para ver os **uploads** e o lado que recebe):
+
+```powershell
+python client.py --dashboard --rtt 100 --loss 0.05 get teste_80MB.bin
+```
+
+Ele abre em `http://localhost:8081` e, ao final da transferência, **continua no ar** até
+você apertar Ctrl + C (para dar tempo de olhar). As portas podem ser trocadas
+(`--dashboard 9000`). Por padrão a página só abre no próprio computador
+(`127.0.0.1`); para abrir de outro, use `--dashboard-host 0.0.0.0` (qualquer pessoa na
+rede passa a poder ver a página, que é só leitura).
+
+O que a página mostra:
+
+| Pedido no enunciado | Onde aparece |
+|---|---|
+| RTT | cartão "RTT suavizado" e gráfico "RTT (ms)", com o timeout (RTO) |
+| Throughput | cartão "Throughput atual" e gráfico "Throughput (MB/s)" |
+| Perdas | cartão e gráfico "Taxa de perda estimada" (retransmissões ÷ pacotes enviados) |
+| Retransmissões | cartão e gráfico "Retransmissões acumuladas" (separando timeout e rápidas) |
+| Janela atual | cartão "Janela de envio", cartão "Pacotes em voo" e gráfico "Janela (pacotes)" |
+
+Também há a tabela de conexões (várias ao mesmo tempo) e os contadores completos da
+conexão selecionada. Detalhes técnicos: `DOCUMENTO_EXPLICATIVO.md`, seção 23.
+
+**Pontos a saber (e que o professor pode perguntar):**
+- Os números são os contadores reais do protocolo, lidos a cada 0,5 s. Nada é simulado
+  ou estimado pela página.
+- A "janela atual" é **fixa em 512 pacotes** (não há controle de congestionamento). O
+  que varia é quantos pacotes estão **em voo**; o gráfico mostra os dois.
+- O RTT e a taxa de perda são medidos por **quem envia** os dados. Num download, olhe o
+  painel do **servidor**; o do cliente mostra a vazão e os contadores de recepção.
+- A "taxa de perda" é uma **estimativa** (retransmissões ÷ pacotes enviados): inclui
+  retransmissões desnecessárias e não enxerga perda de ACK.
+- A página não usa nada da internet (sem bibliotecas externas): funciona offline.
+
+**Não implementados:** funcionalidades inspiradas no QUIC e implantação em nuvem.
 
 ---
 
@@ -479,6 +536,8 @@ quiser fazer, é trabalho novo.
 | `--window` | `512` | janela de envio, em pacotes (vale para os downloads) |
 | `--rtt` / `--loss` / `--corrupt` | 0 | emulação de rede no lado do servidor |
 | `--verbose` | desligado | mostra cada retransmissão |
+| `--dashboard [PORTA]` | desligado | liga o dashboard web (padrão: porta 8080) |
+| `--dashboard-host` | `127.0.0.1` | endereço do dashboard (`0.0.0.0` para abrir de outro computador) |
 
 ### Cliente: `python client.py [opções] [comando] [argumento]`
 
@@ -500,6 +559,8 @@ quiser fazer, é trabalho novo.
 | `--downloads` | `..\downloads` | pasta onde salvar os downloads |
 | `--json ARQ` | — | salva as métricas da transferência nesse arquivo |
 | `--verbose` | desligado | mostra cada retransmissão |
+| `--dashboard [PORTA]` | desligado | liga o dashboard web (padrão: porta 8081); depois do comando continua no ar até Ctrl+C |
+| `--dashboard-host` | `127.0.0.1` | endereço do dashboard |
 
 ### Experimentos: `python experiments.py [opções]`
 
@@ -603,6 +664,8 @@ throughput limitado pelo Python (~25 MB/s no loopback).
 | O Wireshark mostra só "UDP" | o plugin não está instalado | seção 2.4, passo 3 |
 | O filtro `rudptp` fica vermelho | o plugin não carregou | confira em Ajuda → Sobre → Plugins; reabra o Wireshark |
 | Não aparece a interface de loopback | Npcap sem suporte a loopback | reinstale o Npcap marcando "Support loopback traffic" |
+| `ERRO: dashboard nao iniciou na porta` (aviso) | a porta TCP já está em uso | use outra, ex.: `--dashboard 9000` |
+| O dashboard abre, mas fica vazio | ainda não houve conexão | faça um `list` ou `get` num cliente; a página mostra "sem conexões" até lá |
 | Download muito lento | emulação ligada ou arquivo grande | normal: com `--rtt 400 --loss 0.05`, 80 MB levam ~2,5 min |
 
 ---

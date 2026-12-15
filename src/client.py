@@ -29,6 +29,7 @@ import protocol as P
 from common import CHUNK, human, parse_addr, recv_msg, send_msg, sha256_file
 from connection import DEFAULT_WINDOW, Connection, ConnectionError_
 from netem import NetEmSocket
+from dashboard import Dashboard
 
 PING_COUNT = 5
 PING_TIMEOUT = 2.0
@@ -48,6 +49,7 @@ class Client:
         self.server_addr = None
         self.conn = None
         self.ping_results = {}
+        self.activity = None
 
     # =================================================================
     # Mini-CDN: mede o RTT de cada servidor e escolhe o menor
@@ -165,6 +167,45 @@ class Client:
         return resp["files"]
 
     def get(self, name):
+        self.activity = f"download {name}"
+        try:
+            return self._get(name)
+        finally:
+            self.activity = None
+
+    def put(self, path):
+        self.activity = f"upload {os.path.basename(path)}"
+        try:
+            return self._put(path)
+        finally:
+            self.activity = None
+
+    def start_dashboard(self, host, port):
+        dash = Dashboard("Cliente RUDP", "Cliente de arquivos | transporte confiável sobre UDP",
+                         host, port)
+
+        def fonte():
+            conn = self.conn
+            if conn is None or self.server_addr is None:
+                return []
+            return [{"id": f"c{id(conn)}",
+                     "label": f"Servidor {self.server_addr[0]}:{self.server_addr[1]}",
+                     "conn": conn, "activity": self.activity, "extra": self._netem_info}]
+
+        dash.add_source(fonte)
+        try:
+            url = dash.start()
+        except OSError as e:
+            print(f"AVISO: dashboard nao iniciou na porta {port}: {e}")
+            return None
+        print(f"Dashboard: {url}")
+        return url
+
+    def _netem_info(self):
+        return {"emulating": self.sock.emulating, "netem": dict(self.sock.counters),
+                "ping_rtt_ms": getattr(self, "chosen_rtt", None)}
+
+    def _get(self, name):
         send_msg(self.conn, {"cmd": "GET", "name": name})
         resp = recv_msg(self.conn)
         if not resp.get("ok"):
@@ -218,7 +259,7 @@ class Client:
         self._print_metrics(result)
         return result
 
-    def put(self, path):
+    def _put(self, path):
         if not os.path.isfile(path):
             print("ERRO: arquivo local nao encontrado:", path)
             return None
@@ -377,6 +418,11 @@ def main():
     ap.add_argument("--downloads", default=os.path.join(os.path.dirname(__file__), "..", "downloads"))
     ap.add_argument("--json", help="salva as metricas da transferencia neste arquivo")
     ap.add_argument("--verbose", action="store_true")
+    ap.add_argument("--dashboard", nargs="?", type=int, const=8081, default=None, metavar="PORTA",
+                    help="liga o dashboard web (porta TCP, padrao 8081); depois do comando "
+                         "a pagina continua no ar ate Ctrl+C")
+    ap.add_argument("--dashboard-host", default="127.0.0.1",
+                    help="endereco do dashboard (padrao 127.0.0.1)")
     ap.add_argument("command", nargs="?", choices=["list", "get", "put", "shell"],
                     default="shell")
     ap.add_argument("arg", nargs="?")
@@ -389,6 +435,9 @@ def main():
         print(f"Emulacao de rede: RTT +{args.rtt:.0f} ms, perda {args.loss * 100:.1f}%, "
               f"corrupcao {args.corrupt * 100:.1f}%")
     exit_code = 0
+    dash_url = None
+    if args.dashboard is not None:
+        dash_url = client.start_dashboard(args.dashboard_host, args.dashboard)
     try:
         client.connect()
         result = None
@@ -406,6 +455,13 @@ def main():
                 json.dump(result, f, indent=2)
         if result is not None and not result["integrity_ok"]:
             exit_code = 2
+        if dash_url and args.command != "shell":
+            print(f"\nDashboard ainda no ar em {dash_url} (Ctrl+C para sair)")
+            try:
+                while True:
+                    time.sleep(1)
+            except KeyboardInterrupt:
+                print()
     except ConnectionError_ as e:
         print(f"\nERRO de comunicacao: {e}")
         exit_code = 1
