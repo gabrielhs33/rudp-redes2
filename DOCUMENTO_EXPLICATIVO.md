@@ -95,9 +95,9 @@ para desenhar os gráficos).
 | **4 cenários** (25 ms/0 %, 100 ms/0 %, 100 ms/5 %, 400 ms/5 %), arquivo ≥ 80 MB | `experiments.py` (cria arquivo de 80 MB, roda tudo) | Feito |
 | Atrasos artificiais na aplicação | `netem.py` (permitido pelo enunciado) | Feito |
 | **Resultados em gráficos** | `experiments.py` gera `results/grafico_*.png` | Feito |
-| **Mini-CDN:** 2 instâncias do servidor, cliente mede RTT e escolhe o menor | `Client.select_server()` (PING/PONG); servidor responde PING em `serve_forever()` | Código pronto para IPs reais; **o teste com 2 máquinas reais ainda precisa ser feito pelo grupo** (`GUIA_DOIS_DISPOSITIVOS.md`) |
-| Relatório responde: qual servidor, impacto, relação com CDNs | explicação na [seção 17](#17-mini-cdn) | Relação com CDNs pronta; "qual servidor" e "impacto" dependem do teste com 2 máquinas |
-| **Wireshark:** capturas, ACKs, retransmissões, seleção do servidor | dissector `wireshark/rudp.lua` + capturas reais em `capturas/` ([seção 18](#18-testes-e-capturas-no-wireshark)) | Feito numa máquina; **falta a captura da seleção com duas máquinas** |
+| **Mini-CDN:** 2 instâncias do servidor, cliente mede RTT e escolhe o menor | `Client.select_server()` (PING/PONG); servidor responde PING em `serve_forever()` | Feito e testado com 2 máquinas reais (`RESULTADOS_2_MAQUINAS.md`) |
+| Relatório responde: qual servidor, impacto, relação com CDNs | [seção 17](#17-mini-cdn) e `RESULTADOS_2_MAQUINAS.md` | Dados medidos |
+| **Wireshark:** capturas, ACKs, retransmissões, seleção do servidor | dissector `wireshark/rudp.lua` + capturas reais em `capturas/` ([seção 18](#18-testes-e-capturas-no-wireshark)) | Feito (numa máquina e entre duas máquinas) |
 | README com instruções | `README.md` | Feito |
 | Relatório final (SBC) | ainda não (pedido: só depois) | Pendente |
 | Bônus: dashboard web (RTT, throughput, perdas, retransmissões, janela atual) | `src/dashboard.py` + `src/dashboard.html` ([seção 23](#23-bônus-dashboard-web)) | Feito |
@@ -779,45 +779,46 @@ Use `--reps 3` para repetir cada cenário e usar a média (recomendado para o re
 
 ### 16.4 Resultados obtidos
 
-Execução de 03/12/2026, Windows 11, Python 3.14, tudo na mesma máquina (loopback),
-janela de 512 pacotes, arquivo de 80 MB (60.160 pacotes), 1 repetição por cenário.
-**Os 4 downloads terminaram com hash idêntico** (original = recebido =
+Execução de 15/12/2026, Windows 11, Python 3.14, tudo na mesma máquina (loopback),
+janela de 512 pacotes, arquivo de 80 MB (60.160 pacotes), **média de 3 repetições** por
+cenário.
+**Os 12 downloads terminaram com hash idêntico** (original = recebido =
 `112c85c22e540f967c0b06a3b737d18bb9f66c13c778a21348fa7dc45a2216d1`).
 
 | Cenário | RTT conf. | Perda conf. | RTT PING | RTT dados | Throughput | Tempo | Retransmissões (timeout / rápidas) | Perda emulada | Retx / pacotes |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | 25 ms | 0 % | 26,2 ms | 26,5 ms | **26,46 MB/s** (211,7 Mbit/s) | 3,2 s | 0 | 0 % | 0 % |
-| 2 | 100 ms | 0 % | 100,8 ms | 101,1 ms | **7,07 MB/s** (56,5 Mbit/s) | 11,9 s | 0 | 0 % | 0 % |
-| 3 | 100 ms | 5 % | 100,9 ms | 103,7 ms | **1,39 MB/s** (11,1 Mbit/s) | 60,2 s | 3.214 (204 / 3.010) | 5,06 % | 5,34 % |
-| 4 | 400 ms | 5 % | 400,7 ms | 403,9 ms | **0,53 MB/s** (4,3 Mbit/s) | 157,1 s | 3.313 (214 / 3.099) | 5,21 % | 5,51 % |
+| 1 | 25 ms | 0 % | 26,1 ms | 26,4 ms | **26,72 MB/s** (213,7 Mbit/s) | 3,1 s | 0 | 0 % | 0 % |
+| 2 | 100 ms | 0 % | 100,9 ms | 101,1 ms | **7,07 MB/s** (56,5 Mbit/s) | 11,9 s | 0 | 0 % | 0 % |
+| 3 | 100 ms | 5 % | 100,9 ms | 103,2 ms | **1,57 MB/s** (12,6 Mbit/s) | 53,4 s | 3.161 (194 / 2.967) | 4,99 % | 5,25 % |
+| 4 | 400 ms | 5 % | 400,8 ms | 403,4 ms | **0,56 MB/s** (4,4 Mbit/s) | 151,1 s | 3.141 (195 / 2.946) | 4,95 % | 5,22 % |
 
 Gráficos: `results/grafico_throughput.png`, `grafico_tempo.png`,
 `grafico_retransmissoes.png`, `grafico_rtt.png`, `grafico_perda.png`.
 
 **Como interpretar (o que dizer na apresentação):**
 
-1. **Cenário 1 → 2 (só o RTT aumenta 4×):** o throughput caiu de 26,5 para 7,1 MB/s,
-   quase exatamente 4× menos. É a fórmula `janela × 1400 / RTT`:
+1. **Cenário 1 → 2 (só o RTT aumenta 4×):** o throughput caiu de 26,7 para 7,1 MB/s,
+   quase 4× menos. É a fórmula `janela × 1400 / RTT`:
    512 × 1400 / 0,1 s = 7,2 MB/s (medimos 7,07). No cenário 1 o limite teórico seria
-   28,7 MB/s e medimos 26,5: ali já começa a pesar o limite de processamento do Python.
+   28,7 MB/s e medimos 26,7: ali já começa a pesar o limite de processamento do Python.
    **Conclusão: sem perda, com janela fixa, o desempenho é inversamente proporcional ao RTT.**
-2. **Cenário 2 → 3 (mesmo RTT, entra 5 % de perda):** o throughput caiu ~5× (7,07 →
-   1,39 MB/s). Não é "só 5 % a menos" porque cada perda **trava a base da janela**:
+2. **Cenário 2 → 3 (mesmo RTT, entra 5 % de perda):** o throughput caiu ~4,5× (7,07 →
+   1,57 MB/s). Não é "só 5 % a menos" porque cada perda **trava a base da janela**:
    o pacote perdido precisa ser detectado (~1 RTT, quando chegam ACKs de pacotes
    posteriores) e retransmitido (+1 RTT). Enquanto isso, a janela de 512 enche e o
    remetente para de enviar. Com 5 % de perda há ~25 perdas por janela, então isso
    acontece o tempo todo.
-3. **Cenário 4 (400 ms + 5 %):** o pior caso, 0,53 MB/s (80 MB em 2,6 minutos). Junta
+3. **Cenário 4 (400 ms + 5 %):** o pior caso, 0,56 MB/s (80 MB em 2,5 minutos). Junta
    os dois efeitos: o limite sem perda já seria 1,8 MB/s (512 × 1400 / 0,4) e a perda
-   reduz isso mais ~3,4×.
-4. **Perda:** a perda aplicada pelo emulador (~5,1 %) e a taxa de retransmissão
-   (~5,3–5,5 %) quase coincidem. A diferença é a perda das próprias retransmissões
+   reduz isso mais ~3,2×.
+4. **Perda:** a perda aplicada pelo emulador (~5,0 %) e a taxa de retransmissão
+   (~5,2 %) quase coincidem. A diferença é a perda das próprias retransmissões
    (5 % das ~3.000 ≈ 150–200, que batem com os ~200 timeouts). Ou seja, **o protocolo
    praticamente não faz retransmissões desnecessárias**.
 5. **Detecção de perdas:** ~94 % das perdas foram recuperadas pela retransmissão rápida e
    ~6 % por timeout. Sem a retransmissão rápida, cada perda custaria um RTO inteiro.
 6. **RTT:** o RTT medido por PING ficou a ~1 ms do configurado (precisão do emulador). O
-   RTT medido nos dados é um pouco maior (até +4 ms) por causa do tempo de fila e de
+   RTT medido nos dados é um pouco maior (até +3 ms) por causa do tempo de fila e de
    processamento dentro do próprio programa. Num teste sem emulação nenhuma, o PING deu
    0,1 ms, mas o RTT dos dados deu 18,5 ms: com a janela cheia, cada pacote espera atrás
    de centenas de outros nas filas (*bufferbloat*).
@@ -832,8 +833,8 @@ RTT 100 ms, sem perda, arquivo de 2 MB (`results/grafico_janela.png`):
 | 4 | 0,055 MB/s | 0,056 MB/s | 38,0 s |
 | 16 | 0,22 MB/s | 0,22 MB/s | 9,5 s |
 | 64 | 0,90 MB/s | 0,90 MB/s | 2,3 s |
-| 256 | 4,03 MB/s | 3,58 MB/s | 0,5 s |
-| 1024 | 17,2 MB/s | 14,3 MB/s | 0,1 s |
+| 256 | 4,06 MB/s | 3,58 MB/s | 0,5 s |
+| 1024 | 17,4 MB/s | 14,3 MB/s | 0,1 s |
 
 - O throughput cresce **linearmente** com a janela, exatamente como a teoria prevê. Com
   Stop-and-Wait, 2 MB levaram 2,5 minutos; com janela de 64, 2,3 s. Para 80 MB,
@@ -883,15 +884,16 @@ Passo a passo completo, com captura do Wireshark: `GUIA_DOIS_DISPOSITIVOS.md`.
 
 ### 17.3 Respostas para o relatório
 
-**Qual servidor foi escolhido?** O de menor RTT medido por PING/PONG. A resposta
-concreta (qual IP, com quantos ms) sai do teste com as duas máquinas reais: registrar a
-tabela que o cliente imprime. **Este teste ainda não foi feito.**
+**Qual servidor foi escolhido?** O de menor RTT medido por PING/PONG. No teste com duas
+máquinas (15/12/2026), o servidor A (no PC do cliente, 0,1 ms) foi escolhido em vez do B
+(notebook no Wi-Fi, 2,7 ms). Média de 3 downloads de 80 MB: A com 25,37 MB/s, B com
+5,61 MB/s. Detalhes e limitações em `RESULTADOS_2_MAQUINAS.md`.
 
 **Qual o impacto no desempenho?** Como o throughput de um protocolo com janela é
 limitado por `janela / RTT`, escolher o servidor de menor RTT tende a dar throughput
 maior e download mais rápido. Os números de verdade vêm do teste com as duas máquinas
 (baixar de cada uma e comparar). Os cenários 1 e 2 da seção 16 já mostram o efeito do
-RTT: 25 ms → 26,5 MB/s contra 100 ms → 7,1 MB/s. Além disso:
+RTT: 25 ms → 26,7 MB/s contra 100 ms → 7,1 MB/s. Além disso:
 menos tempo de handshake, recuperação de perdas mais rápida (RTO menor) e menos
 pacotes em voo para a mesma vazão.
 
@@ -926,7 +928,7 @@ servidor rodaram na mesma máquina, o que basta para ACKs e retransmissões. Res
 | Conexão completa | `01_conexao_completa.pcapng` / `print_01_...png` | PING/PONG, SYN/SYN_ACK, AUTH, LIST, FIN/FIN_ACK |
 | ACKs | `02_download_acks.pcapng` / `print_02_acks.png` | 1.511 DATA e 1.511 ACK; ACK com histórico (2, 3, 4) |
 | Retransmissões | `03_retransmissoes.pcapng` / `print_03_...png`, `print_03b_...png` | 82 `[RETRANSMISSAO]` com 5% de perda; o seq=45 enviado 2× |
-| Seleção do servidor | **ainda não feita** | exige os dois servidores em máquinas diferentes: `GUIA_DOIS_DISPOSITIVOS.md` |
+| Seleção do servidor (2 máquinas) | não publicada (está no relatório) | PINGs para os dois IPs; SYN só para o escolhido |
 
 O nome do protocolo no Wireshark é **RUDP-TP** e o filtro é **`rudptp`**, porque o
 Wireshark já tem um protocolo interno chamado `rudp`.

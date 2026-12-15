@@ -3,10 +3,13 @@
 Este guia cobre a **seção 6 (Mini-CDN)** do enunciado e a parte da **seção 7** sobre a
 "evidência do processo de seleção do servidor". Siga na ordem, sem pular passos.
 
-> **Situação:** o código já aceita IPs reais (o servidor escuta em todas as placas de
-> rede, `0.0.0.0`), mas **até agora só foi executado com cliente e servidor no mesmo
-> computador**. Este será o primeiro teste entre computadores diferentes. Se algo falhar,
-> anote a mensagem exata e veja a [seção 10](#10-problemas-comuns).
+> **Situação:** testado em **15/12/2026** com um PC (Windows 11, cabo) e um notebook
+> (Arch Linux, Wi-Fi) no mesmo roteador, **sem alterar o código**. Os resultados estão em
+> [`RESULTADOS_2_MAQUINAS.md`](RESULTADOS_2_MAQUINAS.md). Este guia
+> serve para refazer o teste, por exemplo na apresentação.
+>
+> **Cuidado que vimos na prática:** confira se os dois IPs começam igual. O notebook
+> estava no Wi-Fi de outro aparelho (IP `10.x`) e não alcançava o PC (`192.168.0.x`).
 
 ---
 
@@ -304,7 +307,7 @@ Repita cada um **3 vezes** e anote os valores que o cliente imprime:
 
 **Como interpretar:** com janela fixa, a velocidade máxima é aproximadamente
 **janela ÷ RTT**. O servidor de menor RTT tende a ser mais rápido, e os cenários 1 e 2
-dos nossos experimentos mostram isso: 25 ms → 26,5 MB/s, 100 ms → 7,1 MB/s.
+dos nossos experimentos mostram isso: 25 ms → 26,7 MB/s, 100 ms → 7,1 MB/s.
 
 Numa rede local os dois RTTs costumam ser pequenos e parecidos (poucos ms). Aí a
 diferença de velocidade também pode ser pequena, ou a velocidade pode ficar limitada

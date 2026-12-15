@@ -52,21 +52,20 @@ Cada linha é um item do enunciado (o número entre parênteses é a seção do 
 | (4) Cabeçalho próprio documentado | ✅ | [seção 8](#8-o-cabeçalho-do-protocolo) deste README |
 | (4) Janela deslizante (não Stop-and-Wait) | ✅ Selective Repeat, janela padrão de 512 pacotes | 6.3 |
 | (4) Hash SHA-256 original × recebido | ✅ impresso em todo download e upload | 6.4 |
-| (5) 4 cenários (RTT/perda), arquivo ≥ 80 MB; RTT, throughput, perda, retransmissões | ✅ medido numa máquina (03/12/2026) | 6.5 |
+| (5) 4 cenários (RTT/perda), arquivo ≥ 80 MB; RTT, throughput, perda, retransmissões | ✅ medido numa máquina (15/12/2026, média de 3 repetições) | 6.5 |
 | (5) Resultados em gráficos | ✅ `results/*.png` | 6.5 |
 | (6) Mini-CDN: cliente mede RTT e escolhe o servidor de menor atraso | ✅ código pronto | 6.6 |
-| (6) **Dois servidores em máquinas diferentes** | ⚠️ **ainda não testado com dois computadores** | [`GUIA_DOIS_DISPOSITIVOS.md`](GUIA_DOIS_DISPOSITIVOS.md) |
-| (6) Relatório responde: qual servidor, qual impacto, relação com CDN | ⚠️ "qual servidor" e "impacto" dependem do teste acima; a relação com CDN está explicada no `DOCUMENTO_EXPLICATIVO.md` (seção 17) | — |
+| (6) **Dois servidores em máquinas diferentes** | ✅ testado em 15/12/2026 (PC Windows + notebook Linux) | [`RESULTADOS_2_MAQUINAS.md`](RESULTADOS_2_MAQUINAS.md) |
+| (6) Relatório responde: qual servidor, qual impacto, relação com CDN | ✅ dados medidos; a relação com CDN está no `DOCUMENTO_EXPLICATIVO.md` (seção 17) | `RESULTADOS_2_MAQUINAS.md` |
 | (7) Capturas do Wireshark, evidência de ACKs e retransmissões | ✅ feitas (loopback, uma máquina) | 6.7 |
-| (7) Evidência da seleção do servidor no Wireshark | ⚠️ **falta**: precisa das duas máquinas | `GUIA_DOIS_DISPOSITIVOS.md` |
+| (7) Evidência da seleção do servidor no Wireshark | ✅ capturada entre as duas máquinas | relatório |
 | (8) Bônus: dashboard web (RTT, throughput, perdas, retransmissões, janela atual) | ✅ feito | [6.8](#68-bônus-dashboard-web-seção-8) |
 | (8) Bônus: funcionalidades do QUIC e implantação em nuvem | ❌ **não implementados** (opcionais) | — |
 | (9) Código-fonte completo | ✅ pasta `src/` | — |
 | (9) README com compilação, configuração e execução | ✅ este arquivo | — |
 | (9) Relatório final no modelo SBC | ❌ **não feito** | — |
 
-**Resumindo o que falta:** (1) rodar a mini-CDN em dois computadores e capturar no
-Wireshark; (2) escrever o relatório SBC.
+O relatório no modelo SBC é entregue à parte (Moodle) e não fica neste repositório.
 
 ---
 
@@ -397,15 +396,15 @@ python client.py --rtt 400 --loss 0.05 get teste_80MB.bin
 
 Cada um imprime RTT, throughput, taxa de perda, retransmissões e os hashes.
 
-**Resultados que já medimos** (03/12/2026, Windows 11, arquivo de 80 MB, janela de 512,
-uma repetição, **todos com hash igual**):
+**Resultados que já medimos** (15/12/2026, Windows 11, arquivo de 80 MB, janela de 512,
+**média de 3 repetições**, **todos com hash igual**):
 
 | Cenário | RTT medido (PING) | Throughput | Tempo | Retransmissões (timeout / rápidas) | Perda emulada → observada |
 |---|---|---|---|---|---|
-| 1 | 26,2 ms | 26,46 MB/s | 3,2 s | 0 | 0 % |
-| 2 | 100,8 ms | 7,07 MB/s | 11,9 s | 0 | 0 % |
-| 3 | 100,9 ms | 1,39 MB/s | 60,2 s | 3214 (204 / 3010) | 5,06 % → 5,34 % |
-| 4 | 400,7 ms | 0,53 MB/s | 157,1 s | 3313 (214 / 3099) | 5,21 % → 5,51 % |
+| 1 | 26,1 ms | 26,72 MB/s | 3,1 s | 0 | 0 % |
+| 2 | 100,9 ms | 7,07 MB/s | 11,9 s | 0 | 0 % |
+| 3 | 100,9 ms | 1,57 MB/s | 53,4 s | 3161 (194 / 2967) | 4,99 % → 5,25 % |
+| 4 | 400,8 ms | 0,56 MB/s | 151,1 s | 3141 (195 / 2946) | 4,95 % → 5,22 % |
 
 A interpretação desses números está no `DOCUMENTO_EXPLICATIVO.md`, seção 16.
 
@@ -419,10 +418,11 @@ RTT**:
 python client.py --servers IP_A:5000,IP_B:5000 get teste_80MB.bin
 ```
 
-**Isto ainda não foi testado com dois computadores.** O passo a passo completo está em
-**[`GUIA_DOIS_DISPOSITIVOS.md`](GUIA_DOIS_DISPOSITIVOS.md)**: rede, IPs, firewall,
-execução, como medir o impacto, captura no Wireshark e as tabelas para preencher no
-relatório.
+**Testado em 15/12/2026** com um PC (Windows, cabo) e um notebook (Linux, Wi-Fi), sem
+alterar o código: o cliente escolheu o servidor de menor RTT. Resultados, capturas e
+limitações: **[`RESULTADOS_2_MAQUINAS.md`](RESULTADOS_2_MAQUINAS.md)**.
+Para refazer (por exemplo, na apresentação), siga o
+**[`GUIA_DOIS_DISPOSITIVOS.md`](GUIA_DOIS_DISPOSITIVOS.md)**.
 
 ### 6.7 Capturas do Wireshark (seção 7)
 
@@ -434,7 +434,7 @@ na pasta [`capturas/`](capturas/):
 | Conexão completa (PING/PONG, SYN/SYN_ACK, senha, LIST, FIN/FIN_ACK) | `01_conexao_completa.pcapng` | `print_01_conexao_completa.png` |
 | **ACKs** (1.511 DATA e 1.511 ACK) | `02_download_acks.pcapng` | `print_02_acks.png` |
 | **Retransmissões** (5 % de perda, 82 pacotes marcados) | `03_retransmissoes.pcapng` | `print_03_retransmissoes.png`, `print_03b_mesmo_seq_2x.png` |
-| **Seleção do servidor** | ⚠️ **falta**: precisa das duas máquinas | `GUIA_DOIS_DISPOSITIVOS.md` |
+| **Seleção do servidor** (2 máquinas) | não publicada (está no relatório) | não publicada |
 
 Para abrir: dois cliques no `.pcapng`; depois digite um filtro. O
 `capturas/LEIAME_CAPTURAS.md` explica cada imagem.
@@ -640,7 +640,7 @@ saber justificá-las:
 | Escolha do servidor | 5 PINGs por servidor, mediana, menor vence | a mediana é menos sensível a uma amostra ruim |
 | Autenticação | uma senha em texto puro; errou, a conexão é encerrada | o enunciado pede "autenticação simples" |
 | Mensagens da aplicação | JSON com prefixo de tamanho (AUTH, LIST, GET, PUT, QUIT) | fácil de ler e depurar |
-| Repetições dos experimentos | 1 por cenário nos resultados atuais | para o relatório, recomendamos `--reps 3` |
+| Repetições dos experimentos | 3 por cenário nos resultados atuais (média) | reduz o efeito de variações entre execuções |
 
 Fizemos também itens que o enunciado não pediu diretamente: retransmissão rápida, ACK
 com histórico dos 3 últimos seqs, KEEPALIVE, RST, emulação de corrupção, varredura do

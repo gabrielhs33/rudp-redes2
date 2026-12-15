@@ -1,40 +1,40 @@
 Emulacao de rede: RTT +100 ms, perda 0.0%, corrupcao 0.0%
 Medindo RTT dos servidores (PING/PONG)...
-  127.0.0.1:5110   -> RTT mediano   100.8 ms (min 100.6, max 101.4, 0/5 perdidos)
+  127.0.0.1:5110   -> RTT mediano   100.8 ms (min 100.4, max 101.1, 0/5 perdidos)
 ==> Servidor escolhido: 127.0.0.1:5110 (menor RTT: 100.8 ms)
 
-Conectado a 127.0.0.1:5110 (RTT do handshake: 102.1 ms)
+Conectado a 127.0.0.1:5110 (RTT do handshake: 101.6 ms)
 Autenticado.
 Baixando teste_2MB.bin (2.0 MB)...
 
-  [                    ]   0.1%   11.54 MB/s  RTT 102 ms  
-  [#                   ]   5.3%    0.22 MB/s  RTT 102 ms  
-  [##                  ]  10.6%    0.22 MB/s  RTT 102 ms  
-  [###                 ]  16.0%    0.22 MB/s  RTT 102 ms  
-  [####                ]  21.3%    0.22 MB/s  RTT 102 ms  
-  [#####               ]  26.6%    0.22 MB/s  RTT 102 ms  
-  [######              ]  31.9%    0.22 MB/s  RTT 102 ms  
-  [#######             ]  37.2%    0.22 MB/s  RTT 102 ms  
-  [########            ]  42.6%    0.22 MB/s  RTT 102 ms  
-  [#########           ]  47.9%    0.22 MB/s  RTT 102 ms  
-  [##########          ]  53.2%    0.22 MB/s  RTT 102 ms  
-  [###########         ]  58.5%    0.22 MB/s  RTT 102 ms  
-  [############        ]  63.8%    0.22 MB/s  RTT 102 ms  
-  [#############       ]  69.2%    0.22 MB/s  RTT 102 ms  
-  [##############      ]  74.5%    0.22 MB/s  RTT 102 ms  
-  [###############     ]  79.8%    0.22 MB/s  RTT 102 ms  
-  [#################   ]  85.1%    0.22 MB/s  RTT 102 ms  
-  [##################  ]  90.4%    0.22 MB/s  RTT 102 ms  
-  [################### ]  95.8%    0.22 MB/s  RTT 102 ms  
-  [####################] 100.0%    0.22 MB/s  RTT 102 ms  
+  [                    ]   0.1%    0.01 MB/s  RTT 101 ms  
+  [#                   ]   7.5%    0.22 MB/s  RTT 101 ms  
+  [##                  ]  12.8%    0.22 MB/s  RTT 101 ms  
+  [###                 ]  18.1%    0.22 MB/s  RTT 101 ms  
+  [####                ]  23.4%    0.22 MB/s  RTT 101 ms  
+  [#####               ]  28.7%    0.22 MB/s  RTT 101 ms  
+  [######              ]  34.1%    0.22 MB/s  RTT 101 ms  
+  [#######             ]  39.4%    0.22 MB/s  RTT 101 ms  
+  [########            ]  44.7%    0.22 MB/s  RTT 101 ms  
+  [##########          ]  50.0%    0.22 MB/s  RTT 101 ms  
+  [###########         ]  55.3%    0.22 MB/s  RTT 101 ms  
+  [############        ]  60.6%    0.22 MB/s  RTT 101 ms  
+  [#############       ]  66.0%    0.22 MB/s  RTT 101 ms  
+  [##############      ]  71.3%    0.22 MB/s  RTT 101 ms  
+  [###############     ]  76.6%    0.22 MB/s  RTT 101 ms  
+  [################    ]  81.9%    0.22 MB/s  RTT 101 ms  
+  [#################   ]  87.2%    0.22 MB/s  RTT 101 ms  
+  [##################  ]  92.6%    0.22 MB/s  RTT 101 ms  
+  [################### ]  97.9%    0.22 MB/s  RTT 101 ms  
+  [####################] 100.0%    0.22 MB/s  RTT 101 ms  
   Hash SHA-256 original: a030838ba0b0aa14fb609293ce217966d06f58796b47b179ac672b8273a473a5
   Hash SHA-256 recebido: a030838ba0b0aa14fb609293ce217966d06f58796b47b179ac672b8273a473a5
   INTEGRIDADE OK - arquivo salvo em D:\redes 2\downloads\teste_2MB.bin
   ---------------- metricas ----------------
-  Tempo de transferencia : 9.50 s
+  Tempo de transferencia : 9.48 s
   Throughput             : 0.22 MB/s (1.8 Mbit/s)
   RTT (PING)             : 100.8 ms
-  RTT medio (dados/ACK)  : 101.0 ms
+  RTT medio (dados/ACK)  : 100.8 ms
   Pacotes de dados       : 1504
   Retransmissoes         : 0 (timeout: 0, rapidas: 0)
   Taxa de perda observada: 0.00% (retransmissoes / pacotes)

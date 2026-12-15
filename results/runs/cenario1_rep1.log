@@ -1,28 +1,28 @@
 Emulacao de rede: RTT +25 ms, perda 0.0%, corrupcao 0.0%
 Medindo RTT dos servidores (PING/PONG)...
-  127.0.0.1:5100   -> RTT mediano    26.2 ms (min 26.1, max 26.2, 0/5 perdidos)
-==> Servidor escolhido: 127.0.0.1:5100 (menor RTT: 26.2 ms)
+  127.0.0.1:5100   -> RTT mediano    26.1 ms (min 25.9, max 26.1, 0/5 perdidos)
+==> Servidor escolhido: 127.0.0.1:5100 (menor RTT: 26.1 ms)
 
-Conectado a 127.0.0.1:5100 (RTT do handshake: 26.4 ms)
+Conectado a 127.0.0.1:5100 (RTT do handshake: 26.5 ms)
 Autenticado.
 Baixando teste_80MB.bin (80.0 MB)...
 
-  [                    ]   0.0%    3.52 MB/s  RTT 26 ms  
-  [###                 ]  16.1%   27.02 MB/s  RTT 26 ms  
-  [######              ]  31.7%   26.59 MB/s  RTT 26 ms  
-  [#########           ]  47.6%   26.59 MB/s  RTT 26 ms  
-  [############        ]  63.4%   26.56 MB/s  RTT 26 ms  
-  [###############     ]  79.1%   26.53 MB/s  RTT 26 ms  
-  [##################  ]  94.8%   26.48 MB/s  RTT 26 ms  
-  [####################] 100.0%   26.46 MB/s  RTT 26 ms  
+  [                    ]   0.0%    3.47 MB/s  RTT 26 ms  
+  [###                 ]  16.3%   27.26 MB/s  RTT 26 ms  
+  [######              ]  32.4%   27.11 MB/s  RTT 26 ms  
+  [#########           ]  48.3%   26.97 MB/s  RTT 26 ms  
+  [############        ]  64.3%   26.94 MB/s  RTT 26 ms  
+  [################    ]  80.1%   26.86 MB/s  RTT 26 ms  
+  [################### ]  95.7%   26.74 MB/s  RTT 26 ms  
+  [####################] 100.0%   26.73 MB/s  RTT 26 ms  
   Hash SHA-256 original: 112c85c22e540f967c0b06a3b737d18bb9f66c13c778a21348fa7dc45a2216d1
   Hash SHA-256 recebido: 112c85c22e540f967c0b06a3b737d18bb9f66c13c778a21348fa7dc45a2216d1
   INTEGRIDADE OK - arquivo salvo em D:\redes 2\downloads\teste_80MB.bin
   ---------------- metricas ----------------
-  Tempo de transferencia : 3.17 s
-  Throughput             : 26.46 MB/s (211.7 Mbit/s)
-  RTT (PING)             : 26.2 ms
-  RTT medio (dados/ACK)  : 26.5 ms
+  Tempo de transferencia : 3.14 s
+  Throughput             : 26.73 MB/s (213.9 Mbit/s)
+  RTT (PING)             : 26.1 ms
+  RTT medio (dados/ACK)  : 26.4 ms
   Pacotes de dados       : 60160
   Retransmissoes         : 0 (timeout: 0, rapidas: 0)
   Taxa de perda observada: 0.00% (retransmissoes / pacotes)

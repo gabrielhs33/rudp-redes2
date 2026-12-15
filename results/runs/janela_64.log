@@ -1,14 +1,14 @@
 Emulacao de rede: RTT +100 ms, perda 0.0%, corrupcao 0.0%
 Medindo RTT dos servidores (PING/PONG)...
-  127.0.0.1:5110   -> RTT mediano   101.0 ms (min 100.4, max 101.4, 0/5 perdidos)
-==> Servidor escolhido: 127.0.0.1:5110 (menor RTT: 101.0 ms)
+  127.0.0.1:5110   -> RTT mediano   100.8 ms (min 100.7, max 101.1, 0/5 perdidos)
+==> Servidor escolhido: 127.0.0.1:5110 (menor RTT: 100.8 ms)
 
-Conectado a 127.0.0.1:5110 (RTT do handshake: 101.8 ms)
+Conectado a 127.0.0.1:5110 (RTT do handshake: 101.7 ms)
 Autenticado.
 Baixando teste_2MB.bin (2.0 MB)...
 
-  [                    ]   0.1%    3.45 MB/s  RTT 102 ms  
-  [####                ]  21.3%    0.88 MB/s  RTT 102 ms  
+  [                    ]   0.1%    2.46 MB/s  RTT 102 ms  
+  [####                ]  21.3%    0.89 MB/s  RTT 102 ms  
   [########            ]  42.6%    0.88 MB/s  RTT 102 ms  
   [############        ]  63.8%    0.88 MB/s  RTT 102 ms  
   [#################   ]  85.1%    0.88 MB/s  RTT 102 ms  
@@ -19,7 +19,7 @@ Baixando teste_2MB.bin (2.0 MB)...
   ---------------- metricas ----------------
   Tempo de transferencia : 2.33 s
   Throughput             : 0.90 MB/s (7.2 Mbit/s)
-  RTT (PING)             : 101.0 ms
+  RTT (PING)             : 100.8 ms
   RTT medio (dados/ACK)  : 101.0 ms
   Pacotes de dados       : 1504
   Retransmissoes         : 0 (timeout: 0, rapidas: 0)

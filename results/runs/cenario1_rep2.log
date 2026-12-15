@@ -1,0 +1,30 @@
+Emulacao de rede: RTT +25 ms, perda 0.0%, corrupcao 0.0%
+Medindo RTT dos servidores (PING/PONG)...
+  127.0.0.1:5100   -> RTT mediano    26.1 ms (min 26.0, max 26.2, 0/5 perdidos)
+==> Servidor escolhido: 127.0.0.1:5100 (menor RTT: 26.1 ms)
+
+Conectado a 127.0.0.1:5100 (RTT do handshake: 26.0 ms)
+Autenticado.
+Baixando teste_80MB.bin (80.0 MB)...
+
+  [                    ]   0.0%    2.15 MB/s  RTT 26 ms  
+  [###                 ]  15.9%   26.63 MB/s  RTT 26 ms  
+  [######              ]  31.9%   26.72 MB/s  RTT 26 ms  
+  [#########           ]  47.9%   26.76 MB/s  RTT 26 ms  
+  [############        ]  63.9%   26.77 MB/s  RTT 26 ms  
+  [###############     ]  79.9%   26.79 MB/s  RTT 26 ms  
+  [################### ]  95.7%   26.73 MB/s  RTT 26 ms  
+  [####################] 100.0%   26.72 MB/s  RTT 26 ms  
+  Hash SHA-256 original: 112c85c22e540f967c0b06a3b737d18bb9f66c13c778a21348fa7dc45a2216d1
+  Hash SHA-256 recebido: 112c85c22e540f967c0b06a3b737d18bb9f66c13c778a21348fa7dc45a2216d1
+  INTEGRIDADE OK - arquivo salvo em D:\redes 2\downloads\teste_80MB.bin
+  ---------------- metricas ----------------
+  Tempo de transferencia : 3.14 s
+  Throughput             : 26.71 MB/s (213.7 Mbit/s)
+  RTT (PING)             : 26.1 ms
+  RTT medio (dados/ACK)  : 26.3 ms
+  Pacotes de dados       : 60160
+  Retransmissoes         : 0 (timeout: 0, rapidas: 0)
+  Taxa de perda observada: 0.00% (retransmissoes / pacotes)
+  Taxa de perda emulada  : 0.00%
+  ------------------------------------------

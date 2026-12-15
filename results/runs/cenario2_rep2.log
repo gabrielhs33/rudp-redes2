@@ -1,0 +1,47 @@
+Emulacao de rede: RTT +100 ms, perda 0.0%, corrupcao 0.0%
+Medindo RTT dos servidores (PING/PONG)...
+  127.0.0.1:5100   -> RTT mediano   100.8 ms (min 100.7, max 101.2, 0/5 perdidos)
+==> Servidor escolhido: 127.0.0.1:5100 (menor RTT: 100.8 ms)
+
+Conectado a 127.0.0.1:5100 (RTT do handshake: 100.9 ms)
+Autenticado.
+Baixando teste_80MB.bin (80.0 MB)...
+
+  [                    ]   0.0%    3.47 MB/s  RTT 101 ms  
+  [                    ]   4.3%    7.07 MB/s  RTT 101 ms  
+  [#                   ]   8.5%    7.07 MB/s  RTT 101 ms  
+  [##                  ]  12.8%    7.07 MB/s  RTT 101 ms  
+  [###                 ]  17.0%    7.07 MB/s  RTT 101 ms  
+  [####                ]  21.3%    7.07 MB/s  RTT 101 ms  
+  [#####               ]  25.5%    7.07 MB/s  RTT 101 ms  
+  [#####               ]  29.8%    7.07 MB/s  RTT 101 ms  
+  [######              ]  34.0%    7.07 MB/s  RTT 101 ms  
+  [#######             ]  38.3%    7.07 MB/s  RTT 101 ms  
+  [########            ]  42.6%    7.07 MB/s  RTT 101 ms  
+  [#########           ]  46.8%    7.07 MB/s  RTT 101 ms  
+  [##########          ]  51.1%    7.07 MB/s  RTT 101 ms  
+  [###########         ]  55.3%    7.07 MB/s  RTT 101 ms  
+  [###########         ]  59.6%    7.07 MB/s  RTT 101 ms  
+  [############        ]  63.8%    7.07 MB/s  RTT 101 ms  
+  [#############       ]  68.1%    7.07 MB/s  RTT 101 ms  
+  [##############      ]  72.3%    7.07 MB/s  RTT 101 ms  
+  [###############     ]  76.6%    7.07 MB/s  RTT 101 ms  
+  [################    ]  80.9%    7.07 MB/s  RTT 101 ms  
+  [#################   ]  85.1%    7.07 MB/s  RTT 101 ms  
+  [#################   ]  89.4%    7.07 MB/s  RTT 101 ms  
+  [##################  ]  93.6%    7.07 MB/s  RTT 101 ms  
+  [################### ]  97.9%    7.07 MB/s  RTT 101 ms  
+  [####################] 100.0%    7.07 MB/s  RTT 101 ms  
+  Hash SHA-256 original: 112c85c22e540f967c0b06a3b737d18bb9f66c13c778a21348fa7dc45a2216d1
+  Hash SHA-256 recebido: 112c85c22e540f967c0b06a3b737d18bb9f66c13c778a21348fa7dc45a2216d1
+  INTEGRIDADE OK - arquivo salvo em D:\redes 2\downloads\teste_80MB.bin
+  ---------------- metricas ----------------
+  Tempo de transferencia : 11.86 s
+  Throughput             : 7.07 MB/s (56.6 Mbit/s)
+  RTT (PING)             : 100.8 ms
+  RTT medio (dados/ACK)  : 101.1 ms
+  Pacotes de dados       : 60160
+  Retransmissoes         : 0 (timeout: 0, rapidas: 0)
+  Taxa de perda observada: 0.00% (retransmissoes / pacotes)
+  Taxa de perda emulada  : 0.00%
+  ------------------------------------------

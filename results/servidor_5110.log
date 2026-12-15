@@ -1,8 +1,8 @@
 Servidor RUDP ouvindo em 0.0.0.0:5110
 Pasta de arquivos: D:\redes 2\server_files
-[18:29:25] 127.0.0.1:57624 conectado
-[18:29:25] 127.0.0.1:57624 autenticado com sucesso
-[18:29:26] 127.0.0.1:57624 GET teste_2MB.bin (2097152 bytes) iniciado
-[18:29:26] 127.0.0.1:57624 GET concluido em 0.22 s | 1504 pacotes, 0 retransmissoes
-[18:29:26] 127.0.0.1:57624 cliente encerrou a conexao
-[18:29:26] 127.0.0.1:57624 sessao finalizada
+[20:14:24] 127.0.0.1:64246 conectado
+[20:14:25] 127.0.0.1:64246 autenticado com sucesso
+[20:14:25] 127.0.0.1:64246 GET teste_2MB.bin (2097152 bytes) iniciado
+[20:14:25] 127.0.0.1:64246 GET concluido em 0.22 s | 1504 pacotes, 0 retransmissoes
+[20:14:25] 127.0.0.1:64246 cliente encerrou a conexao
+[20:14:25] 127.0.0.1:64246 sessao finalizada

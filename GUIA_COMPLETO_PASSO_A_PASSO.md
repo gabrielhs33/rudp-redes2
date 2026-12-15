@@ -229,9 +229,9 @@ confiável"), que nós criamos.
 | 4 cenários com arquivo de 80 MB | ✅ | script automático `experiments.py` |
 | Gráficos | ✅ | gerados automaticamente em `results/` |
 | Mini-CDN: escolha automática por RTT | ✅ | o cliente mede e escolhe |
-| Mini-CDN em **duas máquinas** | ⚠️ **falta vocês fazerem** | ainda não testada com dois computadores: `GUIA_DOIS_DISPOSITIVOS.md` |
+| Mini-CDN em **duas máquinas** | ✅ testada em 15/12/2026 | `RESULTADOS_2_MAQUINAS.md` |
 | Capturas do Wireshark (ACKs e retransmissões) | ✅ feitas numa máquina | 3 capturas e 4 imagens em `capturas\` (Parte 10.5) |
-| Captura da **seleção do servidor** | ⚠️ **falta vocês fazerem** | junto com a mini-CDN em duas máquinas |
+| Captura da **seleção do servidor** | ✅ feita entre duas máquinas | está no relatório |
 | README | ✅ | `README.md` |
 | Relatório SBC | ⏳ ainda não | ficou para depois, por decisão do grupo |
 | Bônus: dashboard web | ✅ feito | Parte 17 |
@@ -777,13 +777,13 @@ Saída esperada (resumida):
 
 ```
 Cenario 1: RTT 25 ms, perda 0% (Servidor/CDN proximo)
-   cenario1_rep1: 26.46 MB/s, 3.2 s, 0 retx, hash OK=True
+   cenario1_rep1: 26.73 MB/s, 3.1 s, 0 retx, hash OK=True
 Cenario 2: RTT 100 ms, perda 0% (Brasil-EUA / nuvem internacional)
    cenario2_rep1: 7.07 MB/s, 11.9 s, 0 retx, hash OK=True
 Cenario 3: RTT 100 ms, perda 5% (Brasil-EUA + Wi-Fi congestionado)
-   cenario3_rep1: 1.39 MB/s, 60.2 s, 3214 retx, hash OK=True
+   cenario3_rep1: 1.52 MB/s, 55.4 s, 3232 retx, hash OK=True
 Cenario 4: RTT 400 ms, perda 5% (Satelite GEO / enlace muito congestionado)
-   cenario4_rep1: 0.53 MB/s, 157.1 s, 3313 retx, hash OK=True
+   cenario4_rep1: 0.58 MB/s, 143.5 s, 3076 retx, hash OK=True
 ...
 Resultados em D:\redes 2\results
 ```
@@ -824,9 +824,9 @@ python experiments.py --so-graficos
 # Parte 9 — Tutorial: mini-CDN com duas máquinas
 
 O enunciado (seção 6) exige **duas instâncias do servidor em máquinas diferentes**, com o
-cliente medindo o RTT e escolhendo o menor. **Isto ainda não foi testado** com dois
-computadores: precisa ser feito por vocês, antes da apresentação (para as evidências e
-o relatório) e de novo ao vivo.
+cliente medindo o RTT e escolhendo o menor. **Já testado em 15/12/2026** (PC Windows +
+notebook Linux): resultados em `RESULTADOS_2_MAQUINAS.md`. Refaçam ao vivo na
+apresentação.
 
 O passo a passo completo está no arquivo **`GUIA_DOIS_DISPOSITIVOS.md`**, na raiz do
 projeto: rede, IPs, firewall, ligar os servidores, rodar o cliente, medir o impacto,
@@ -851,8 +851,9 @@ seleção do servidor.
 
 **Já feito nesta máquina (14/12/2026):** Wireshark 4.6.10 e Npcap 1.90 instalados e
 **três capturas reais**, com imagens, na pasta `capturas\`. O arquivo
-`capturas\LEIAME_CAPTURAS.md` explica cada uma (veja a 10.5). **Falta** a captura da
-seleção de servidor, que exige **duas máquinas de verdade** (`GUIA_DOIS_DISPOSITIVOS.md`).
+`capturas\LEIAME_CAPTURAS.md` explica cada uma (veja a 10.5). A captura da seleção de
+servidor, entre **duas máquinas de verdade**, está descrita em
+`RESULTADOS_2_MAQUINAS.md`.
 Esta parte ensina a fazer tudo de novo em qualquer computador.
 
 ### 10.1 Instalar
@@ -928,7 +929,7 @@ reenviando um pacote que "parece" já ter chegado. Isso é esperado.
 | ACKs | `02_download_acks.pcapng` | `print_02_acks.png` | 1.511 DATA e 1.511 ACK (um para cada); detalhe de um ACK com o histórico 2, 3, 4 |
 | Retransmissões | `03_retransmissoes.pcapng` | `print_03_retransmissoes.png` | 82 pacotes `[RETRANSMISSAO]` com 5% de perda; detalhe: "Retransmissao: True" |
 | Mesmo pacote 2× | (a mesma do 3) | `print_03b_mesmo_seq_2x.png` | o seq=45 original (t=2,0185 s) e reenviado (t=2,0203 s) |
-| Seleção do servidor | **ainda não feita** | — | exige duas máquinas: `GUIA_DOIS_DISPOSITIVOS.md` |
+| Seleção do servidor | não publicada | está no relatório | PINGs para os dois IPs; o SYN vai só para o de menor RTT |
 
 Para abrir: dê dois cliques no `.pcapng` (abre no Wireshark) e digite o filtro da tabela
 da 10.4. Junto de cada captura está a saída do cliente (`*_cliente.txt`) e o log do
@@ -937,34 +938,34 @@ servidor (`servidor_5000.log`), que mostra o motivo de cada retransmissão.
 Como usar na apresentação e no relatório: as imagens `print_*.png` vão no relatório. Na
 apresentação, abra os `.pcapng` ao vivo ou capture de novo seguindo a 10.3.
 
-**Ainda falta:** a captura da seleção do servidor com dois computadores
-(`GUIA_DOIS_DISPOSITIVOS.md`), feita na placa de rede (Wi-Fi/Ethernet) da máquina cliente.
+As capturas entre duas máquinas e os prints do dashboard estão listados em
+`RESULTADOS_2_MAQUINAS.md`.
 
 ---
 
 # Parte 11 — Os resultados que já obtivemos e o que eles significam
 
-Medições feitas em 03/12/2026, numa máquina Windows 11, arquivo de 80 MB, janela de 512
-pacotes. **Todos os downloads chegaram com o hash idêntico ao original**
+Medições feitas em 15/12/2026, numa máquina Windows 11, arquivo de 80 MB, janela de 512
+pacotes, **média de 3 repetições**. **Todos os downloads chegaram com o hash idêntico ao original**
 (`112c85c22e540f967c0b06a3b737d18bb9f66c13c778a21348fa7dc45a2216d1`).
 
 | Cenário | RTT | Perda | Velocidade | Tempo | Retransmissões |
 |---|---|---|---|---|---|
-| 1 | 25 ms | 0 % | **26,5 MB/s** | 3,2 s | 0 |
+| 1 | 25 ms | 0 % | **26,7 MB/s** | 3,1 s | 0 |
 | 2 | 100 ms | 0 % | **7,1 MB/s** | 11,9 s | 0 |
-| 3 | 100 ms | 5 % | **1,4 MB/s** | 60,2 s | 3.214 |
-| 4 | 400 ms | 5 % | **0,53 MB/s** | 157 s | 3.313 |
+| 3 | 100 ms | 5 % | **1,6 MB/s** | 53,4 s | 3.161 |
+| 4 | 400 ms | 5 % | **0,56 MB/s** | 151 s | 3.141 |
 
 **Como explicar cada salto (decore estas quatro frases):**
 
 1. **Do 1 para o 2, o RTT ficou 4× maior e a velocidade caiu ~4×.** É a regra
    `velocidade ≈ janela ÷ RTT`: 512 pacotes × 1400 bytes ÷ 0,1 s = 7,2 MB/s (medimos 7,1).
-2. **Do 2 para o 3, entrou 5 % de perda e a velocidade caiu ~5×.** Não cai "só 5 %"
+2. **Do 2 para o 3, entrou 5 % de perda e a velocidade caiu ~4,5×.** Não cai "só 5 %"
    porque cada pacote perdido **trava a janela**: leva ~2 RTTs para perceber a perda e
    reenviar, e nesse tempo a janela enche e o remetente para. Com 512 pacotes por janela
    e 5 % de perda, há ~25 perdas em cada janela: trava o tempo todo.
 3. **O 4 é o pior caso**: junta RTT alto (limite de 1,8 MB/s mesmo sem perda) com a perda.
-4. **Perda:** a perda real aplicada foi ~5,1 % e a taxa de retransmissão ~5,3–5,5 %.
+4. **Perda:** a perda real aplicada foi ~5,0 % e a taxa de retransmissão ~5,2 %.
    A pequena diferença são retransmissões que também se perderam. Ou seja, **quase não há
    reenvio desnecessário**. E ~94 % das perdas foram recuperadas pela retransmissão rápida.
 
@@ -972,24 +973,24 @@ pacotes. **Todos os downloads chegaram com o hash idêntico ao original**
 
 | Janela | 1 (Stop-and-Wait) | 4 | 16 | 64 | 256 | 1024 |
 |---|---|---|---|---|---|---|
-| Velocidade | 0,014 MB/s | 0,055 | 0,22 | 0,90 | 4,0 | 17,2 |
+| Velocidade | 0,014 MB/s | 0,055 | 0,22 | 0,90 | 4,1 | 17,4 |
 | Tempo | **152 s** | 38 s | 9,5 s | 2,3 s | 0,5 s | 0,1 s |
 
 Frase para a apresentação: *"Com Stop-and-Wait, 2 MB levaram dois minutos e meio; com
 janela de 64, 2 segundos. A velocidade cresce na mesma proporção da janela, como a teoria
 prevê. Para 80 MB, Stop-and-Wait levaria uns 100 minutos."*
 
-**Mini-CDN: ainda sem resultados.** Os números saem do teste com duas máquinas reais
-(`GUIA_DOIS_DISPOSITIVOS.md`, que tem a tabela para preencher).
+**Mini-CDN** (duas máquinas, 15/12/2026; detalhes em `RESULTADOS_2_MAQUINAS.md`):
+
+| Servidor | RTT | Throughput (média de 3) | Tempo |
+|---|---|---|---|
+| A (no PC do cliente), **escolhido** | 0,1 ms | 25,37 MB/s | 3,31 s |
+| B (notebook no Wi-Fi) | 2,7 ms | 5,61 MB/s | 14,99 s |
 
 Respostas para o relatório:
-1. **Qual servidor foi escolhido?** O de menor RTT medido. Qual foi (IP e ms) vocês anotam
-   no teste com as duas máquinas.
-2. **Qual o impacto?** Comparar velocidade e tempo baixando de cada servidor separadamente.
-   A teoria (velocidade ≈ janela ÷ RTT) diz que o de menor RTT tende a ser mais rápido;
-   os cenários 1 e 2 já mostram isso (25 ms → 26,5 MB/s; 100 ms → 7,1 MB/s). Numa rede
-   local os dois RTTs podem ficar parecidos, e aí a diferença também fica pequena: isso
-   é um resultado válido e deve ser relatado como foi medido.
+1. **Qual servidor foi escolhido?** O A, de menor RTT (0,1 contra 2,7 ms).
+2. **Qual o impacto?** Cerca de 4,5 vezes mais throughput. Digam também a limitação: o A
+   estava no próprio PC do cliente, então a comparação é local contra Wi-Fi.
 3. **Relação com CDNs:** as CDNs (Akamai, Cloudflare etc.) têm servidores no mundo todo e
    precisam **mapear** cada usuário para um servidor bom. Fazem isso pelo **DNS** (o
    endereço devolvido depende de onde o usuário está), por **anycast** (vários servidores
@@ -1101,15 +1102,15 @@ filtro `rudptp`; uma janela de PowerShell no cliente, já na pasta `src`.
 
 **7. Resultados (Integrante 3, ~2 min)** — slides 7 e 8
 > "Rodamos os 4 cenários com 80 MB. Sem perda, a velocidade é limitada por janela dividida
-> pelo RTT: de 25 para 100 ms ela caiu de 26 para 7 MB/s, quatro vezes. Com 5 % de perda
-> caiu para 1,4 MB/s, porque cada perda trava a janela por uns dois RTTs. No satélite,
-> 400 ms com perda, ficou em 0,5 MB/s. A taxa de retransmissão ficou muito perto da perda
+> pelo RTT: de 25 para 100 ms ela caiu de 27 para 7 MB/s, quase quatro vezes. Com 5 % de perda
+> caiu para 1,6 MB/s, porque cada perda trava a janela por uns dois RTTs. No satélite,
+> 400 ms com perda, ficou em 0,56 MB/s. A taxa de retransmissão ficou muito perto da perda
 > real, então quase não fazemos reenvio desnecessário. E no gráfico da janela dá para ver
 > que com Stop-and-Wait seria centenas de vezes mais lento."
 
 **8. Mini-CDN (Integrante 3, ~1 min)** — slide 9
-> "O cliente mediu os dois servidores, escolheu o de menor RTT e [dizer o resultado medido
-> nas duas máquinas: qual servidor, RTTs e velocidades]. É a versão simples do que as CDNs fazem com DNS, anycast e medições: levar o usuário ao
+> "O cliente mediu os dois servidores e escolheu o de menor RTT, o do próprio PC (0,1 ms
+> contra 2,7 ms do notebook no Wi-Fi), que entregou cerca de 4,5 vezes mais. É a versão simples do que as CDNs fazem com DNS, anycast e medições: levar o usuário ao
 > servidor mais perto."
 
 **9. Limitações e encerramento (qualquer um, ~1 min)** — slide 10
@@ -1250,7 +1251,7 @@ vocês saberem defender:
 | Como medir a taxa de perda | retransmissões ÷ pacotes, e a perda real aplicada | o enunciado não define |
 | Escolha do servidor | mediana de 5 PINGs | o enunciado só diz "medir o RTT" |
 | Autenticação | uma senha fixa, texto puro; errou, cai | o enunciado pede "simples" |
-| Repetições dos experimentos | 1 por cenário | para o relatório, recomendamos `--reps 3` |
+| Repetições dos experimentos | 3 por cenário (média) | reduz o efeito de variações entre execuções |
 
 Coisas a mais que fizemos (não pedidas diretamente): retransmissão rápida, ACK que repete
 os 3 últimos números, KEEPALIVE, RST, simulação de corrupção, varredura do tamanho da
@@ -1258,13 +1259,8 @@ janela e o complemento do Wireshark. Os quatro primeiros servem para cumprir "de
 perdas" e "detecção de falhas" com bom desempenho.
 
 **O que ainda falta (tarefa do grupo):**
-1. **Mini-CDN em duas máquinas reais** (`GUIA_DOIS_DISPOSITIVOS.md`) e os prints.
-2. **Captura do Wireshark da seleção de servidor com duas máquinas** (mesmo guia). As
-   capturas de ACKs e retransmissões já estão feitas em `capturas\`.
-3. **Relatório no modelo SBC** (pode usar este guia, o `DOCUMENTO_EXPLICATIVO.md`, os
-   gráficos e o `resultados.csv`).
-4. Recomendado: rodar `python experiments.py --reps 3 --janelas` para ter médias.
-5. Bônus restantes, se quiserem (opcional): funcionalidades do QUIC e nuvem. O dashboard já está feito.
+1. **Revisar o relatório no modelo SBC** (entregue à parte) e estudar o conteúdo.
+2. Bônus restantes, se quiserem (opcional): funcionalidades do QUIC e nuvem. O dashboard já está feito.
 
 ---
 
@@ -1300,7 +1296,7 @@ perdas" e "detecção de falhas" com bom desempenho.
 7. **Timeout = média do RTT + 4 × variação** (RFC 6298), dobra a cada nova tentativa, desiste após 12.
 8. **Estragado:** CRC-32 por pacote → descarta e reenvia; **SHA-256** no arquivo inteiro.
 9. **Regra de ouro:** velocidade ≈ **janela ÷ RTT**. RTT 4× maior → 4× mais lento.
-10. **Resultados:** 26,5 → 7,1 → 1,4 → 0,53 MB/s nos cenários 1 a 4; todos com hash igual; retransmissão ≈ perda real.
+10. **Resultados:** 26,7 → 7,1 → 1,6 → 0,56 MB/s nos cenários 1 a 4; todos com hash igual; retransmissão ≈ perda real.
 11. **Perda derruba muito** porque trava a janela por ~2 RTTs a cada perda.
 12. **Mini-CDN:** 5 PINGs, mediana, escolhe o menor RTT; impacto medido nas duas máquinas; CDNs fazem isso com DNS/anycast/medições.
 13. **Limitações:** sem controle de congestionamento, senha em texto puro, limite do Python.

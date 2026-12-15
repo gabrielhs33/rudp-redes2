@@ -17,7 +17,7 @@ O Wireshark decodifica o nosso cabeçalho graças ao plugin `wireshark/rudp.lua`
 | Conexão completa (escolha de servidor, handshake, senha, LIST, encerramento) | `01_conexao_completa.pcapng` | `print_01_conexao_completa.png` | `01_conexao_completa_cliente.txt` |
 | **ACKs** | `02_download_acks.pcapng` | `print_02_acks.png` | `02_download_acks_cliente.txt` |
 | **Retransmissões** | `03_retransmissoes.pcapng` | `print_03_retransmissoes.png` e `print_03b_mesmo_seq_2x.png` | `03_retransmissoes_cliente.txt` (+ `servidor_5000.log`) |
-| **Seleção do servidor** | **ainda não feita**: precisa de dois dispositivos reais | — | — |
+| **Seleção do servidor** (2 máquinas) | não publicada | não publicada | — |
 
 ## O que cada imagem mostra
 
@@ -55,10 +55,10 @@ O Wireshark decodifica o nosso cabeçalho graças ao plugin `wireshark/rudp.lua`
 - Filtro `rudptp.type == 3 && rudptp.seq == 45`: o **mesmo pacote seq=45** aparece duas
   vezes: o original (pacote 82, t = 2,0185 s) e a retransmissão (pacote 182, t = 2,0203 s).
 
-### Seleção do servidor (pendente)
-A evidência da seleção do servidor exige **dois servidores em máquinas diferentes**
-(seção 6 do enunciado). Ela deve ser capturada seguindo o `GUIA_DOIS_DISPOSITIVOS.md`
-(na raiz do projeto) e salva aqui como `04_selecao_servidor.pcapng` + imagem.
+### Capturas entre duas máquinas
+As capturas entre o PC e o notebook (15/12/2026) **não são publicadas no repositório**; as
+imagens estão no relatório, e os resultados em
+[`RESULTADOS_2_MAQUINAS.md`](../RESULTADOS_2_MAQUINAS.md).
 
 ## Observação sobre as perdas na captura
 
